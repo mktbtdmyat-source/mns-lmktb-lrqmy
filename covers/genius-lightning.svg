@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e5560"/><stop offset="1" stop-color="#072f3d"/></linearGradient>
+<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="640" height="400" fill="url(#bg)"/>
+<circle cx="320" cy="196" r="148" fill="#ffffff" opacity=".14"/><circle cx="320" cy="196" r="116" fill="#ffffff" opacity=".12"/>
+<circle cx="52" cy="54" r="4.5" fill="#fff" opacity="0.6"/><circle cx="120" cy="32" r="3" fill="#fff" opacity="0.35"/><circle cx="560" cy="48" r="4.5" fill="#fff" opacity="0.6"/><circle cx="600" cy="120" r="3" fill="#fff" opacity="0.35"/><circle cx="36" cy="150" r="4.5" fill="#fff" opacity="0.6"/><circle cx="500" cy="28" r="3" fill="#fff" opacity="0.35"/><circle cx="90" cy="96" r="4.5" fill="#fff" opacity="0.6"/><circle cx="610" cy="220" r="3" fill="#fff" opacity="0.35"/><circle cx="28" cy="250" r="4.5" fill="#fff" opacity="0.6"/>
+<path d="M0 340 Q160 302 330 336 T640 326 V400 H0Z" fill="#0a4a34" opacity=".55"/>
+<path d="M0 368 Q200 338 400 364 T640 358 V400 H0Z" fill="#0a4a34"/>
+<g>
+<circle cx="320" cy="200" r="132" fill="#f2c9b8"/>
+<path d="M320 78 v244" stroke="#d9a58c" stroke-width="8"/>
+<g fill="none" stroke="#d9a58c" stroke-width="9" stroke-linecap="round">
+<path d="M236 128 q34-22 58 4 q-30 10-24 36"/><path d="M212 216 q40-16 66 10 q-36 18-20 44"/>
+<path d="M404 128 q-34-22-58 4 q30 10 24 36"/><path d="M428 216 q-40-16-66 10 q36 18 20 44"/>
+<path d="M252 300 q26 18 48 4"/><path d="M388 300 q-26 18-48 4"/></g>
+<path d="M352 40 L252 216 h62 L282 366 L402 168 h-68Z" fill="#e9b44c" stroke="#c99734" stroke-width="6" stroke-linejoin="round"/>
+<g stroke="#7fc8bc" stroke-width="7" stroke-linecap="round"><path d="M120 120 h44 M104 180 h34 M500 110 h-44 M520 190 h-36 M150 300 l30 18 M500 300 l-30 18"/></g>
+<polygon points="112.0,56.0 115.7,64.9 125.3,65.7 118.0,71.9 120.2,81.3 112.0,76.3 103.8,81.3 106.0,71.9 98.7,65.7 108.3,64.9" fill="#e9b44c"/><polygon points="540.0,50.0 544.2,60.2 555.2,61.1 546.8,68.2 549.4,78.9 540.0,73.2 530.6,78.9 533.2,68.2 524.8,61.1 535.8,60.2" fill="#e9b44c"/><polygon points="566.0,251.0 568.9,258.0 576.5,258.6 570.7,263.5 572.5,270.9 566.0,266.9 559.5,270.9 561.3,263.5 555.5,258.6 563.1,258.0" fill="#7fc8bc"/></g>
+<rect width="640" height="150" fill="url(#sh)"/>
+</svg>
