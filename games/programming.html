@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>عالم البرمجة</title>
+<meta name="claude:search" content="لعبة تعليمية بالعربي لتعليم أساسيات البرمجة للأطفال من ٦ إلى ١٤ سنة. اللاعب يكتب اسمه وسنه فيظهر له المستوى المناسب: HTML وCSS للصغار، وتضاف JavaScript وPython للأكبر. فيها دروس وأسئلة وترتيب أكواد وامتحانات.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f7ff;--card:#fff;--tx:#1d2340;--pr:#5b5bf0;--ok:#1f9d57;--bad:#d64545;--ln:#d9def5;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14172b;--card:#1f2340;--tx:#eef0ff;--pr:#8b8bff;--ok:#3ecf86;--bad:#ff7070;--ln:#343a66;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14172b;--card:#1f2340;--tx:#eef0ff;--pr:#8b8bff;--ok:#3ecf86;--bad:#ff7070;--ln:#343a66;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Tahoma,Arial,sans-serif;line-height:1.7}
+main{max-width:560px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px;margin:12px 0}
+button,input,textarea{font:inherit;border-radius:12px;border:2px solid var(--ln);padding:10px 14px;margin:4px 0;background:var(--card);color:var(--tx);width:100%}
+button{cursor:pointer;font-weight:bold}
+button.p{background:var(--pr);border-color:var(--pr);color:#fff}
+button:disabled{opacity:.5}
+button.ok{border-color:var(--ok);background:var(--ok);color:#fff}
+button.bad{border-color:var(--bad);background:var(--bad);color:#fff}
+pre{direction:ltr;text-align:left;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;overflow-x:auto;margin:6px 0}
+.row{display:flex;gap:8px}.row button{width:auto;flex:1}
+h1,h2{margin:.3em 0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const D={
+html:{n:'HTML',l:'HTML هي اللغة اللي بتبني الصفحة. كل حاجة بتتكتب بين علامات. <h1> للعنوان الكبير، <p> للفقرة، <img> للصورة، <a> للرابط.',c:'<h1>أهلاً</h1>\n<p>أنا بتعلم HTML</p>',
+q:[['أي علامة نستخدمها لعنوان كبير؟','<h1>','<p>','<img>','h1 هي أكبر عنوان في الصفحة.'],
+['أي علامة نستخدمها لعرض صورة؟','<img>','<p>','<h1>','img اختصار image يعني صورة.'],
+['العلامة <p> بتستخدم لـ:','فقرة نصية','صورة','عنوان كبير','p اختصار paragraph يعني فقرة.'],
+['أي علامة بتعمل رابط؟','<a>','<img>','<p>','a اختصار anchor وهي اللي بتوصّل لصفحة تانية.'],
+['أي علامة بتعمل قائمة بنقط؟','<ul>','<h1>','<img>','ul قائمة بنقط وكل عنصر جواها بيتكتب في li.'],
+['إزاي نقفل علامة <p>؟','</p>','<p/>','<end p>','العلامة بتتقفل بنفس الاسم وقبله شرطة مائلة.'],
+['أي علامة عنوانها الأصغر؟','<h6>','<h1>','<h3>','h6 أصغر عنوان، وh1 أكبرهم.'],
+['أي علامة بتكتب الاسم اللي بيظهر في تبويب المتصفح؟','<title>','<h1>','<p>','title بتحدد اسم الصفحة فوق في التبويب.']],
+o:[['<html>','<body>','<h1>أهلاً</h1>','</body>','</html>'],['<body>','<p>مرحبا</p>','<img src="a.png">','</body>']]},
+css:{n:'CSS',l:'CSS بتلوّن الصفحة وتزيّنها. بنكتب اسم العلامة وبعدها أقواس {} وجواها الخصائص.',c:'h1 {\n  color: red;\n  font-size: 30px;\n}',
+q:[['أي خاصية بتغيّر لون النص؟','color','font-size','gap','color معناها لون.'],
+['أي خاصية بتغيّر لون الخلفية؟','background-color','font-size','width','background يعني خلفية.'],
+['أي خاصية بتغيّر حجم الخط؟','font-size','color','margin','font-size يعني حجم الخط.'],
+['قواعد CSS بتتكتب بين أي أقواس؟','{ }','( )','[ ]','الخصائص كلها جوه الأقواس المتعرجة.'],
+['إزاي نختار عنصر اسم الكلاس بتاعه box؟','.box','#box','box:','النقطة قبل الاسم معناها كلاس، والهاشتاج معناه id.'],
+['text-align: center بتعمل إيه؟','بتوسّط النص','بتكبّر النص','بتلوّن النص','center يعني في النص.'],
+['أي علامة بتفصل بين الخاصية وقيمتها؟',':','=',';','بنكتب color: red بنقطتين رأسيتين.'],
+['border: 2px solid red بتعمل إيه؟','إطار أحمر حوالين العنصر','خلفية حمرا','نص أحمر','border يعني إطار.']],
+o:[['p {','  color: blue;','  font-size: 20px;','}'],['h1 {','  background-color: yellow;','  text-align: center;','}']]},
+js:{n:'JavaScript',l:'JavaScript بتخلي الصفحة تتحرك وتتفاعل. let بتخزن قيمة، console.log بتطبعها، و if بتختبر شرط.',c:'let x = 5;\nif (x > 3) {\n  console.log("كبير");\n}',
+q:[['إزاي بنخزن قيمة في متغير؟','let x = 5;','print x','x := 5','let بتعمل متغير جديد.'],
+['إزاي نطبع في JavaScript؟','console.log()','echo','say()','console.log بتطبع في الكونسول.'],
+['كلمة if معناها:','لو (شرط)','كرر','اطبع','if بتنفّذ الكود لو الشرط صح.'],
+['أي كلمة للتكرار؟','for','if','let','for بتكرر الكود عدد مرات.'],
+['إزاي نكتب تعليق؟','// تعليق','# تعليق','<!-- -->','في JavaScript التعليق بيبدأ بشرطتين مائلتين.'],
+['نتيجة 2 + 3 في JavaScript؟','5','23','خطأ','الأرقام بتتجمع فالناتج 5.'],
+['علامة === بتعمل إيه؟','بتقارن القيمتين','بتخزن قيمة','بتطبع','=== للمقارنة، و= للتخزين.'],
+['المصفوفة (array) بتتكتب بأي أقواس؟','[ ]','{ }','< >','المصفوفة بتتكتب بين أقواس مربعة.']],
+o:[['let x = 5;','if (x > 3) {','  console.log("كبير");','}'],['let n = 0;','for (let i = 0; i < 3; i++) {','  n = n + 1;','}']]},
+py:{n:'Python',l:'Python لغة سهلة. print بتطبع. المسافات في أول السطر مهمة جداً لأنها بتحدد الكود اللي جوه الشرط.',c:'x = 5\nif x > 3:\n    print("big")',
+q:[['إزاي نطبع في Python؟','print()','console.log()','echo','print هي أمر الطباعة في Python.'],
+['إزاي نكتب تعليق في Python؟','# تعليق','// تعليق','<!-- -->','التعليق في Python بيبدأ بعلامة #.'],
+['أي سطر صح للتكرار 3 مرات؟','for i in range(3):','for (i=0;i<3)','loop 3','range(3) بتدّي 0 و1 و2 يعني 3 مرات.'],
+['المسافة في أول السطر في Python:','مهمة وبتحدد الكتلة','ملهاش لازمة','بتلوّن الكود','Python بتفهم الكود اللي جوه الشرط من المسافة.'],
+['نتيجة 7 // 2 في Python؟','3','3.5','4','// قسمة بدون كسور فالناتج 3.'],
+['إزاي نكتب قائمة (list)؟','[1, 2, 3]','<1, 2, 3>','list(1; 2)','القائمة بتتكتب بين أقواس مربعة.'],
+['else بتتنفذ إمتى؟','لو الشرط غلط','دايماً','لو الشرط صح','else هي البديل لما if متتحققش.'],
+['إزاي ناخد إدخال من المستخدم؟','input()','get()','read.say()','input() بتستنى المستخدم يكتب.']],
+o:[['x = 5','if x > 3:','    print("big")'],['for i in range(3):','    print(i)','print("done")']]}
+};
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])),sh=a=>[...a].sort(()=>Math.random()-.5);
+const app=h=>{$('#app').innerHTML=h;window.scrollTo(0,0)};
+let S={d:{}};
+function home(){
+ app('<div class="card"><h1>🧩 عالم البرمجة</h1><p>اكتب اسمك وسنك وهنختارلك المستوى المناسب.</p><input id="nm" placeholder="الاسم"><input id="ag" type="number" min="1" max="99" placeholder="السن"><p id="er" style="color:var(--bad)"></p><button class="p" id="go">يلا نبدأ</button></div>');
+ $('#go').onclick=()=>{const n=$('#nm').value.trim(),a=+$('#ag').value;
+  if(!n||!a){$('#er').textContent='اكتب الاسم والسن';return}
+  if(a<6||a>14){$('#er').textContent='اللعبة للأعمار من 6 إلى 14 سنة';return}
+  S={name:n,age:a,lvl:a<=10?1:2,d:{}};S.t=S.lvl==1?['html','css']:['html','css','js','py'];menu()};
+}
+function menu(){
+ const T=S.t,fin=T.every(t=>S.d[t+'e']);
+ app(`<h1>أهلاً ${esc(S.name)} 👋</h1><p>المستوى ${S.lvl==1?'الأول':'الثاني'}: ${T.map(t=>D[t].n).join(' + ')}</p>`+
+ T.map(t=>`<div class="card"><h2>${D[t].n}</h2><p>${S.d[t+'l']?'✅':'⬜'} درس وأسئلة &nbsp; ${S.d[t+'o']?'✅':'⬜'} ترتيب الكود &nbsp; ${S.d[t+'e']?'✅':'⬜'} الامتحان</p><div class="row"><button class="p" data-l="${t}">الدرس</button><button data-e="${t}" ${S.d[t+'l']&&S.d[t+'o']?'':'disabled'}>امتحان ${D[t].n}</button></div></div>`).join('')+
+ `<div class="card"><h2>الامتحان الشامل</h2><p>على ${T.map(t=>D[t].n).join(' و ')} معاً</p><button class="p" id="fin" ${fin?'':'disabled'}>ابدأ الامتحان الشامل</button></div>`+(S.d.final?'<div class="card"><h2>🏆 مبروك يا '+esc(S.name)+'!</h2><p>خلّصت كل المستوى.</p></div>':''));
+ document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>lesson(b.dataset.l));
+ document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>exam(b.dataset.e));
+ if(fin)$('#fin').onclick=final;
+}
+function lesson(t){
+ app(`<div class="card"><h2>درس ${D[t].n}</h2><p>${esc(D[t].l)}</p><pre>${esc(D[t].c)}</pre><button class="p" id="st">ابدأ الأسئلة</button></div>`);
+ $('#st').onclick=()=>quiz(sh(D[t].q).slice(0,2),'أسئلة الدرس',()=>{S.d[t+'l']=1;order(t)});
+}
+function quiz(qs,title,fin){
+ let i=0,sc=0;
+ (function show(){
+  if(i>=qs.length)return fin(sc);
+  const [q,c,w1,w2,ex]=qs[i],o=sh([c,w1,w2]);
+  app(`<div class="card"><h2>${title} (${i+1}/${qs.length})</h2><p>${esc(q)}</p>`+o.map((x,k)=>`<button class="o" data-k="${k}">${esc(x)}</button>`).join('')+'<div id="fb"></div></div>');
+  document.querySelectorAll('.o').forEach(b=>b.onclick=()=>{
+   const ok=o[b.dataset.k]===c;if(ok)sc++;
+   document.querySelectorAll('.o').forEach(x=>x.disabled=true);
+   const reveal=l2=>{
+    document.querySelectorAll('.o').forEach(x=>{if(o[x.dataset.k]===c)x.classList.add('ok')});
+    if(!ok)b.classList.add('bad');
+    $('#fb').innerHTML=`<p>${ok?'✅ صح!':'❌ غلط'}</p><p>${l2?'الشرح المرجعي للمقارنة بشرحك: ':'الشرح: '}${esc(ex)}</p><button class="p" id="nx">التالي</button>`;
+    $('#nx').onclick=()=>{i++;show()};
+   };
+   if(S.lvl==1)return reveal(false);
+   $('#fb').innerHTML='<p>اشرح بالعامية ليه اخترت الإجابة دي:</p><textarea id="ex" rows="3"></textarea><p id="er" style="color:var(--bad)"></p><button class="p" id="sb">تأكيد</button>';
+   $('#sb').onclick=()=>{if($('#ex').value.trim().length<8){$('#er').textContent='اكتب شرح أطول شوية';return}reveal(true)};
+  });
+ })();
+}
+function order(t){
+ const L=sh(D[t].o)[0];let pick=[];const pool=sh(L.map((_,i)=>i));
+ (function draw(){
+  app(`<div class="card"><h2>مهمة: رتّب الكود</h2><p>اضغط على الأسطر بالترتيب الصحيح.</p><pre>${pick.map(i=>esc(L[i])).join('\n')||'...'}</pre>`+
+  pool.filter(i=>!pick.includes(i)).map(i=>`<button data-i="${i}"><pre style="margin:0;border:0">${esc(L[i])}</pre></button>`).join('')+
+  '<div class="row"><button id="rs">من الأول</button></div><p id="fb"></p></div>');
+  document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{pick.push(+b.dataset.i);if(pick.length<L.length)return draw();
+   const ok=pick.every((v,k)=>L[v]===L[k]);
+   if(ok){S.d[t+'o']=1;draw();$('#fb').innerHTML='✅ ترتيب صحيح!<button class="p" id="bk">رجوع للقائمة</button>';$('#bk').onclick=menu}
+   else{draw();$('#fb').textContent='❌ الترتيب غلط، جرّب تاني';}
+  });
+  $('#rs').onclick=()=>{pick=[];draw()};
+ })();
+}
+function result(sc,n,key,back){
+ const ok=sc>=Math.ceil(n*.6);if(ok)S.d[key]=1;
+ app(`<div class="card"><h2>${ok?'🎉 نجحت!':'😅 حاول تاني'}</h2><p>درجتك ${sc} من ${n}</p><button class="p" id="bk">${ok?'رجوع للقائمة':'رجوع'}</button></div>`);
+ $('#bk').onclick=menu;
+}
+function exam(t){const qs=sh(D[t].q).slice(0,5);quiz(qs,'امتحان '+D[t].n,sc=>result(sc,qs.length,t+'e'))}
+function final(){const qs=sh(S.t.flatMap(t=>sh(D[t].q).slice(0,S.lvl==1?3:2)));quiz(qs,'الامتحان الشامل',sc=>result(sc,qs.length,'final'))}
+home();
+</script>
+</body>
+</html>

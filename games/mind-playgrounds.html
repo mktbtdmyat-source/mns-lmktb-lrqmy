@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ملاعب الذكاء</title>
+<meta name="claude:search" content="موقع ألعاب تعليمية للأطفال بالعربية: حروف وحساب وإنجليزي وذاكرة وألوان وحيوانات وذكاء، مع لعبة فقاعات سحرية ترفيهية. ملون ومرح، يشبه تطبيقات تعليم الأطفال.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff3d1;--ink:#2b2150;--card:#fff;--soft:#f1ebff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1540;--ink:#fff;--card:#2f2663;--soft:#3d3380}}
+:root[data-theme="dark"]{--bg:#1c1540;--ink:#fff;--card:#2f2663;--soft:#3d3380}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Baloo Bhaijaan 2',Tahoma,sans-serif;font-weight:500;min-height:100vh;overflow-x:hidden}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;max-width:760px;margin:auto}
+h1{margin:0;font-size:1.9rem;font-weight:800}
+.score{background:#ffc93c;color:#4a3200;border-radius:30px;padding:4px 16px;font-weight:800;font-size:1.3rem}
+#app{max-width:760px;margin:auto;padding:0 16px 30px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.tile{border:0;border-radius:26px;padding:18px 8px;color:#fff;font:800 1.35rem 'Baloo Bhaijaan 2',Tahoma;cursor:pointer;box-shadow:0 7px 0 rgba(0,0,0,.2);transition:transform .15s}
+.tile:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.tile span{display:block;font-size:3rem;line-height:1.2}
+.hero{grid-column:1/-1;background:linear-gradient(120deg,#7b2ff7,#f107a3,#ff9a3c,#7b2ff7);background-size:300% 100%;animation:sh 6s linear infinite;font-size:1.7rem}
+.hero span{font-size:3.6rem;animation:fl 2s ease-in-out infinite}
+@keyframes sh{to{background-position:300% 0}}
+@keyframes fl{50%{transform:translateY(-8px) rotate(8deg)}}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:800;font-size:1.3rem}
+.bar button,.again{border:0;border-radius:18px;background:var(--soft);color:var(--ink);font:800 1.2rem 'Baloo Bhaijaan 2',Tahoma;padding:6px 18px;cursor:pointer}
+.card{background:var(--card);border-radius:30px;padding:20px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.12)}
+.big{font-size:5.5rem;line-height:1.2;min-height:100px;word-break:break-word}
+.big.sm{font-size:2.6rem}
+.dot{display:inline-block;width:100px;height:100px;border-radius:50%;box-shadow:inset -8px -8px 0 rgba(0,0,0,.15)}
+.card p{font-size:1.4rem;margin:6px 0 16px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opts button{border:0;border-radius:22px;background:var(--soft);color:var(--ink);font:800 1.7rem 'Baloo Bhaijaan 2',Tahoma;padding:14px 6px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.14)}
+.opts.em button{font-size:3rem}
+.opts button.ok{background:#2ecc71;color:#fff;animation:pop .4s}
+.opts button.no{background:#ff6b6b;color:#fff;animation:sk .3s}
+@keyframes pop{50%{transform:scale(1.15)}}
+@keyframes sk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.msg{height:34px;font-size:1.5rem;font-weight:800;color:#e67e00}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mc{aspect-ratio:1;border:0;border-radius:18px;background:linear-gradient(135deg,#9b5de5,#f15bb5);font-size:2.6rem;color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.mc.up{background:var(--card);box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.mc.done{background:#c8f7d4;animation:pop .4s}
+.sky{position:relative;height:62vh;min-height:380px;border-radius:30px;overflow:hidden;background:linear-gradient(#5ec8ff,#b9f0ff);touch-action:manipulation}
+.b{position:absolute;bottom:-90px;width:78px;height:78px;border-radius:50%;border:0;font-size:2.4rem;background:radial-gradient(circle at 30% 28%,#fff 0 12%,rgba(255,255,255,.35) 40%,rgba(255,255,255,.15));box-shadow:inset 0 0 0 3px rgba(255,255,255,.8);animation:up linear forwards;cursor:pointer}
+@keyframes up{to{transform:translateY(-120vh)}}
+.b.x{animation:none;transform:scale(1.6);opacity:0;transition:.25s}
+.end{padding:20px;text-align:center}
+.end .big{font-size:4rem}
+.pk{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}.pk button.on{background:#7b2ff7;color:#fff}.pk button{border:0;border-radius:16px;background:var(--soft);color:var(--ink);font:800 1.1rem 'Baloo Bhaijaan 2',Tahoma;padding:6px 14px;cursor:pointer}
+.sl{min-width:44px;height:54px;border-radius:14px;background:var(--soft);font:800 1.9rem 'Baloo Bhaijaan 2',Tahoma;display:inline-flex;align-items:center;justify-content:center;border:3px dashed #9b8ce0}
+.art{width:100%;max-height:50vh;border-radius:20px;background:#fff}.r{fill:#fff;stroke:#3b2f6b;stroke-width:3;stroke-linejoin:round;cursor:pointer}
+.pal{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}.pal button{width:46px;height:46px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.25);cursor:pointer;font-size:1.3rem}.pal button.on{transform:scale(1.25);box-shadow:0 0 0 4px #7b2ff7}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-reduced-motion:reduce){.hero,.hero span{animation:none}}
+</style>
+</head>
+<body>
+<header><h1>🎈 ملاعب الذكاء</h1><div class="score">⭐ <span id="st">0</span></div></header>
+<main id="app"></main>
+<script>
+const app=document.getElementById('app');let stars=0,iv=null,tm=null,lv=1,E=1;const MP=['🐱','🐶','🐮','🐑','🦁','🦆','🐸','🐓','🐘','🍎','🚗','⭐','🌙','🐟'];
+const R=a=>a[Math.floor(Math.random()*a.length)],N=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const SH=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const MC=(pool,it,f)=>SH([it,...SH(pool.filter(x=>x!==it)).slice(0,Math.min(E,3)+1)]).map(f);
+function star(n){stars+=n;document.getElementById('st').textContent=stars}
+function beep(f,d=.15){try{const c=beep.c||(beep.c=new(window.AudioContext||window.webkitAudioContext)()),o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.value=.07;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d)}catch(e){}}
+function say(t,l){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+const PRAISE=['برافو! 🎉','ممتاز! 🌟','شاطر جداً! 👏','رائع! 🚀','يا سلام! 💪'];
+
+const L=[['أ','أرنب','🐰'],['ب','بطة','🦆'],['ت','تفاحة','🍎'],['ث','ثعلب','🦊'],['ج','جمل','🐪'],['ح','حصان','🐴'],['د','دب','🐻'],['ز','زرافة','🦒'],['س','سمكة','🐟'],['ف','فيل','🐘'],['ق','قطة','🐱'],['ن','نحلة','🐝'],['و','وردة','🌹'],['م','موزة','🍌']];
+const EN=[['apple','تفاحة','🍎'],['banana','موزة','🍌'],['cat','قطة','🐱'],['dog','كلب','🐶'],['sun','شمس','☀️'],['car','سيارة','🚗'],['book','كتاب','📚'],['fish','سمكة','🐟'],['moon','قمر','🌙'],['star','نجمة','⭐'],['tree','شجرة','🌳'],['house','بيت','🏠']];
+const AN=[['قطة','cat','🐱','مياو'],['كلب','dog','🐶','هو هو'],['بقرة','cow','🐮','موووو'],['خروف','sheep','🐑','ماااا'],['أسد','lion','🦁','جرررر'],['بطة','duck','🦆','واك واك'],['ضفدع','frog','🐸','نق نق'],['ديك','rooster','🐓','كوكوكوو'],['فيل','elephant','🐘','طوووط']];
+const CO=[['أحمر','#e53935'],['أزرق','#1e88e5'],['أخضر','#43a047'],['أصفر','#fdd835'],['برتقالي','#fb8c00'],['بنفسجي','#8e24aa'],['وردي','#ec407a'],['بني','#6d4c41']];
+const EM=['🍎','⭐','🐟','🚗','🌙','🎈','🐱','🍌'];
+const G={
+ hard:()=>{const i=R(RH);return{t:i[0],big:'🧠',o:SH([i[1],...i[2]]),a:i[1],say:[i[0],'ar']}},
+ puzzles:(c0)=>{const c=c0||N(1,5),k=Math.min(E,3);
+  if(c==1){const C=[['🐶','🐱','🐮','🐑','🐴'],['🍎','🍌','🍇','🍓','🍊'],['🚗','🚌','🚲','✈️','🚀'],['⚽','🏀','🎾','🏐','🏈']],i=N(0,3),j=(i+N(1,3))%4,od=R(C[j]);return{em:1,t:'أي واحد مختلف عن الباقي؟',big:'🔍',o:SH([...SH(C[i]).slice(0,k+1),od]),a:od}}
+  if(c==2){const x=N(2,3+3*E),a=N(1,3+2*E);return{t:`أنا عدد، لو أضفت لي ${a} صرت ${x+a}. من أنا؟`,big:'🤔',o:SH([x,x+1,x+2,x-1]),a:x}}
+  if(c==3){const n=N(2,4+2*E),e=R(EM);return{t:'كم عددهم؟',big:`<div class="sm big">${e.repeat(n)}</div>`,raw:1,o:SH([n,n+1,n+2,n-1]),a:n}}
+  if(c==4){let a=N(1,5+E),b=N(1,5+E);if(a==b)b++;const[e,f]=SH(EM).slice(0,2);return{em:1,t:'أي مجموعة أكثر عدداً؟',big:`<div class="sm big">${e.repeat(a)}<br>${f.repeat(b)}</div>`,raw:1,o:SH([e,f]),a:a>b?e:f}}
+  const i=R(RD);return{t:i[0],big:'🧩',o:SH([i[1],...SH(i[2]).slice(0,k)]),a:i[1],say:[i[0],'ar']}},
+ letters:()=>{const i=R(L);return{em:1,t:'أي صورة تبدأ بحرف',big:i[0],o:MC(L,i,x=>x[2]),a:i[2],say:[i[1],'ar']}},
+ math:()=>{const M=Math.min(5*E,99);let a=N(1,M),b=N(1,M),p=E==1||Math.random()<.5;if(!p&&b>a)[a,b]=[b,a];const r=p?a+b:a-b,e=x=>E>2?'<b>'+x+'</b>':'🍎'.repeat(x);
+  const o=[...new Set([r,r+1,Math.max(0,r-1),r+2,r+3])].slice(0,4);while(o.length<4)o.push(o.length+r+4);
+  return{t:`${a} ${p?'+':'−'} ${b} = ؟`,big:`<div class="sm big">${e(a)}<br>${p?'➕':'➖'}<br>${e(b)}</div>`,raw:1,o:SH(o),a:r}},
+ english:()=>{const i=R(EN);return{t:'اختر الكلمة الإنجليزية الصحيحة 🔊',big:i[2],o:MC(EN,i,x=>x[0]),a:i[0],say:[i[0],'en-US']}},
+ colors:()=>{const i=R(CO);return{t:'ما اسم هذا اللون؟',big:`<span class="dot" style="background:${i[1]}"></span>`,raw:1,o:MC(CO,i,x=>x[0]),a:i[0]}},
+ animals:()=>{const i=R(AN);if(Math.random()<.5)return{t:'ما اسم هذا الحيوان؟',big:i[2],o:MC(AN,i,x=>x[0]),a:i[0],say:[i[0],'ar']};
+  return{em:1,t:'من الذي يقول: '+i[3]+' ؟',big:'🔊',o:MC(AN,i,x=>x[2]),a:i[2],say:[i[3],'ar']}},
+ brain:()=>{if(Math.random()<.5){const s=N(1,5*E),d=N(2,3+E),r=s+3*d;return{t:'ما الرقم الذي يكمل السلسلة؟',big:`${s} ، ${s+d} ، ${s+2*d} ، ؟`,sm:1,o:SH([r,r+d,r-1,r+1]),a:r}}
+  const [x,y,z]=SH(EM);return{em:1,t:'ما الشكل التالي؟',big:`${x}${y}${z}${x}${y}❓`,sm:1,o:MC(EM,z,q=>q).map(q=>q),a:z,fix:[x,y,z]}}
+};
+function home(){clearInterval(iv);clearTimeout(tm);try{speechSynthesis.cancel()}catch(e){}
+ const T=[['letters','حروفي','🔤','#ff6b6b'],['math','حساب','🍎','#f59f00'],['english','English','🌍','#1c9fd6'],['colors','ألوان','🎨','#12a594'],['animals','حيوانات','🦁','#6aa312'],['brain','ذكاء','🧩','#e0489a'],['memory','ذاكرة','🃏','#8e4bd8'],['paint','تلوين','🖍️','#ef6c3c'],['words','ركّب الكلمة','🔡','#00a6a6'],['tales','قصص وحكايات','📖','#3d5afe'],['puzzles','ألغاز الذكاء','🕵️','#ff5722'],['detective','المحقق الصغير','🔎','#795548'],['missing','ما الغائب؟','👀','#c2185b'],['hard','ألغاز صعبة','🧠','#455a64'],['saga','قصص مفصّلة','📚','#0277bd']];
+ app.innerHTML=`<div class="pk" id="lv">${['🌱 سهل','🌟 متوسط','🔥 صعب'].map((x,i)=>`<button data-l="${i+1}" class="${lv==i+1?'on':''}">${x}</button>`).join('')}</div><div class="grid"><button class="tile hero" data-g="bubbles"><span>🫧</span>عالم الفقاعات السحرية</button>${T.map(t=>`<button class="tile" data-g="${t[0]}" style="background:${t[3]}"><span>${t[2]}</span>${t[1]}</button>`).join('')}</div>`;
+ app.querySelectorAll('#lv button').forEach(b=>b.onclick=()=>{lv=+b.dataset.l;beep(600);app.querySelectorAll('#lv button').forEach(x=>x.classList.toggle('on',x==b))});
+ app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{beep(520);const g=b.dataset.g;g=='memory'?memory():g=='paint'?paint():g=='words'?words():g=='tales'?tales():g=='detective'?detective():g=='missing'?missing():g=='saga'?saga():g=='bubbles'?bubbles():quiz(g)})}
+function end(msg,s,again){app.innerHTML=`<div class="card end"><div class="big">🏆</div><h2>${msg}</h2><p>${s}</p><button class="again" id="ag">المرحلة التالية ▶️</button> <button class="again" id="hm">الرئيسية 🏠</button></div>`;
+ document.getElementById('ag').onclick=again;document.getElementById('hm').onclick=home;[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.2),i*150))}
+function quiz(id,stg=1){E=lv+stg-1;let n=0,ok=0;const next=()=>{if(n==5)return end(ok==5?'أنت عبقري! 🌟':'أحسنت!',`أجبت ${ok} من 5 بدون أخطاء · المرحلة ${stg}`,()=>quiz(id,stg+1));
+ const q=G[id]();if(q.fix)q.o=SH([...q.fix,'🎈'].filter((v,i,a)=>a.indexOf(v)==i)).slice(0,4),q.o.includes(q.a)||(q.o[0]=q.a);n++;let bad=0;
+ app.innerHTML=`<div class="bar"><button id="hm">🏠</button><span>مرحلة ${stg} • ${n}/5</span></div><div class="card"><div class="big ${q.sm&&!q.raw?'sm':''}">${q.big}</div><p>${q.t}</p><div class="msg" id="ms"></div><div class="opts ${q.em?'em':''}">${q.o.map(o=>`<button>${o}</button>`).join('')}</div></div>`;
+ document.getElementById('hm').onclick=home;if(q.say)say(...q.say);
+ app.querySelector('.big').onclick=()=>q.say&&say(...q.say);
+ app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(b.textContent==String(q.a)){b.classList.add('ok');beep(784,.25);if(!bad){ok++;star(1)}document.getElementById('ms').textContent=R(PRAISE);app.querySelectorAll('.opts button').forEach(x=>x.disabled=1);setTimeout(next,1000)}else{bad=1;b.classList.add('no');beep(180,.25);b.disabled=1}})};next()}
+function memory(stg=1){E=lv+stg-1;const n=Math.min(3+E,12),P=SH(MP).slice(0,n);let cards=SH([...P,...P]),open=[],found=0,mv=0;
+ app.innerHTML=`<div class="bar"><button id="hm">🏠</button><span>مرحلة ${stg} • حركات: <b id="mv">0</b></span></div><div class="card"><p>اعثر على كل زوج متشابه 🧠</p><div class="mem">${cards.map((c,i)=>`<button class="mc" data-i="${i}">❓</button>`).join('')}</div></div>`;
+ document.getElementById('hm').onclick=home;
+ app.querySelectorAll('.mc').forEach(b=>b.onclick=()=>{if(open.length>1||b.classList.contains('up')||b.classList.contains('done'))return;beep(600,.08);b.classList.add('up');b.textContent=cards[b.dataset.i];open.push(b);
+  if(open.length==2){mv++;document.getElementById('mv').textContent=mv;const[x,y]=open;if(x.textContent==y.textContent){[x,y].forEach(e=>e.className='mc done');open=[];found++;beep(800,.2);star(1);if(found==n)setTimeout(()=>end('ذاكرة قوية! 🐘',`أنهيت اللعبة في ${mv} حركة`,()=>memory(stg+1)),600)}
+  else setTimeout(()=>{[x,y].forEach(e=>{e.className='mc';e.textContent='❓'});open=[]},800)}})}
+function bubbles(stg=1){E=lv+stg-1;const C=[['الحيوانات',['🐶','🐱','🐘','🦁','🐸','🐰']],['الفواكه',['🍎','🍌','🍇','🍓','🍉','🍊']],['المركبات',['🚗','✈️','🚀','🚲','🚌','🚁']]];
+ const t=R(C),others=C.filter(c=>c!==t).flatMap(c=>c[1]);let sc=0,left=30;const sp=Math.max(300,900-130*E);
+ app.innerHTML=`<div class="bar"><button id="hm">🏠</button><span>مرحلة ${stg} • فرقع: ${t[0]}</span><span>⏱ <b id="tl">30</b> | ✨ <b id="sc">0</b></span></div><div class="sky" id="sky"></div>`;
+ document.getElementById('hm').onclick=home;const sky=document.getElementById('sky');
+ const spawn=()=>{const good=Math.random()<.5,e=good?R(t[1]):R(others),b=document.createElement('button');b.className='b';b.textContent=e;b.style.left=N(2,80)+'%';b.style.animationDuration=N(45,70)/10*Math.max(.45,1.3-.12*E)+'s';
+  b.onclick=()=>{if(b.classList.contains('x'))return;b.classList.add('x');if(good){sc++;beep(700+sc*15,.1)}else{sc=Math.max(0,sc-1);beep(200,.2)}document.getElementById('sc').textContent=sc;setTimeout(()=>b.remove(),250)};
+  b.onanimationend=()=>b.remove();sky.appendChild(b)};
+ spawn();iv=setInterval(()=>{spawn();if(Math.random()<.4)spawn()},sp);
+ const tick=()=>{left--;document.getElementById('tl').textContent=left;if(left<=0){clearInterval(iv);star(Math.floor(sc/3));end('انتهى الوقت! 🎊',`فرقعت ${sc} فقاعة صحيحة`,()=>bubbles(stg+1))}else tm=setTimeout(tick,1000)};tm=setTimeout(tick,1000)}
+function paint(){const S={'🏠 بيت':'<rect class=r x=3 y=3 width=194 height=194 rx=14 data-s=1 />'.replace('data-s=1','')+'<circle class=r cx=165 cy=40 r=20 />'+'<rect class=r x=3 y=150 width=194 height=47 />'+'<rect class=r x=45 y=90 width=110 height=70 />'+'<polygon class=r points="35,92 100,42 165,92" />'+'<rect class=r x=88 y=118 width=26 height=42 />'+'<rect class=r x=55 y=102 width=22 height=20 />'+'<rect class=r x=124 y=102 width=22 height=20 />',
+'🌸 وردة':'<rect class=r x=3 y=3 width=194 height=194 rx=14 />'+'<rect class=r x=94 y=100 width=12 height=90 />'+'<ellipse class=r cx=72 cy=150 rx=22 ry=10 />'+'<ellipse class=r cx=128 cy=130 rx=22 ry=10 />'+[[100,45],[130,70],[120,105],[80,105],[70,70]].map(p=>`<circle class=r cx=${p[0]} cy=${p[1]} r=24 />`).join('')+'<circle class=r cx=100 cy=80 r=18 />',
+'🐟 سمكة':'<rect class=r x=3 y=3 width=194 height=194 rx=14 />'+'<polygon class=r points="150,100 195,65 195,135" />'+'<ellipse class=r cx=95 cy=100 rx=60 ry=40 />'+'<polygon class=r points="80,62 105,30 120,64" />'+'<circle class=r cx=62 cy=92 r=10 />'+'<circle class=r cx=35 cy=50 r=8 />'+'<circle class=r cx=22 cy=28 r=5 />',
+'🚗 سيارة':'<rect class=r x=3 y=3 width=194 height=194 rx=14 />'+'<rect class=r x=3 y=155 width=194 height=42 />'+'<rect class=r x=20 y=100 width=160 height=42 rx=10 />'+'<polygon class=r points="55,100 75,64 130,64 150,100" />'+'<polygon class=r points="65,97 80,72 100,72 100,97" />'+'<polygon class=r points="108,72 124,72 138,97 108,97" />'+'<circle class=r cx=60 cy=142 r=20 />'+'<circle class=r cx=140 cy=142 r=20 />',
+'🐱 قطة':'<rect class=r x=3 y=3 width=194 height=194 rx=14 />'+'<ellipse class=r cx=160 cy=150 rx=11 ry=32 />'+'<ellipse class=r cx=100 cy=145 rx=48 ry=38 />'+'<polygon class=r points="66,62 70,26 97,48" />'+'<polygon class=r points="134,62 130,26 103,48" />'+'<circle class=r cx=100 cy=82 r=38 />'+'<circle class=r cx=86 cy=78 r=7 />'+'<circle class=r cx=114 cy=78 r=7 />'+'<polygon class=r points="93,94 107,94 100,103" />',
+'🏰 قلعة':'<rect class=r x=3 y=3 width=194 height=194 rx=14 />'+'<rect class=r x=50 y=95 width=100 height=90 />'+'<rect class=r x=26 y=65 width=40 height=120 />'+'<rect class=r x=134 y=65 width=40 height=120 />'+'<polygon class=r points="22,65 46,28 70,65" />'+'<polygon class=r points="130,65 154,28 178,65" />'+'<polygon class=r points="100,95 100,48 128,62" />'+'<rect class=r x=88 y=135 width=24 height=50 rx=12 />'+'<circle class=r cx=100 cy=112 r=9 />'+'<circle class=r cx=46 cy=95 r=8 />'+'<circle class=r cx=154 cy=95 r=8 />'};
+const K=['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#ec407a','#6d4c41','#ffffff'];let cur=K[0],done=0;
+app.innerHTML=`<div class="bar"><button id="hm">🏠</button><span>لوّن الرسمة 🖍️</span></div><div class="card"><div class="pk">${Object.keys(S).map(k=>`<button>${k}</button>`).join('')}</div><svg class="art" id="art" viewBox="0 0 200 200"></svg><div class="msg" id="ms"></div><div class="pal">${K.map((c,i)=>`<button style="background:${c}" class="${i?'':'on'}"></button>`).join('')}</div></div>`;
+document.getElementById('hm').onclick=home;const art=document.getElementById('art');
+let pi=0;const ks=Object.keys(S),ring=k=>'<rect class=r x=3 y=3 width=194 height=194 rx=14 />'+Array.from({length:k},(_,i)=>`<circle class=r cx=100 cy=100 r=${92-i*(84/k)} />`).join(''),nx=()=>{pi++;pi<ks.length?load(ks[pi]):load(pi)},load=k=>{art.innerHTML=typeof k=='number'?ring(Math.min(14,pi-ks.length+4)):(pi=ks.indexOf(k),S[k]);done=0;document.getElementById('ms').textContent='';art.querySelectorAll('.r').forEach(r=>r.onclick=()=>{r.style.fill=cur;r.dataset.c=1;beep(500+Math.random()*300,.08);const all=art.querySelectorAll('.r'),f=[...all].every(x=>x.dataset.c);if(f&&!done){done=1;star(2);beep(880,.3);document.getElementById('ms').textContent='لوحة جميلة! 🎨 +2 ⭐';setTimeout(nx,1600)}})};
+app.querySelectorAll('.pk button').forEach(b=>b.onclick=()=>load(b.textContent));
+app.querySelectorAll('.pal button').forEach((b,i)=>b.onclick=()=>{cur=K[i];app.querySelectorAll('.pal button').forEach(x=>x.classList.remove('on'));b.classList.add('on')});load(Object.keys(S)[0])}
+const WD=[['قطة','🐱'],['بطة','🦆'],['فيل','🐘'],['أسد','🦁'],['جمل','🐪'],['دب','🐻'],['نحلة','🐝'],['حصان','🐴'],['سمكة','🐟'],['ديك','🐓'],['ضفدع','🐸'],['زرافة','🦒'],['تفاحة','🍎'],['موزة','🍌'],['cat','🐱'],['dog','🐶'],['sun','☀️'],['fish','🐟'],['book','📚'],['moon','🌙'],['apple','🍎'],['tree','🌳'],['house','🏠'],['banana','🍌'],['rocket','🚀'],['elephant','🐘'],['giraffe','🦒']];
+function words(k=1){E=lv+Math.floor((k-1)/3);const c=WD.filter(w=>w[0].length>=Math.min(E,6)&&w[0].length<=2+E),w=R(c.length?c:WD.filter(x=>x[0].length>=6)),a=[...w[0]],ar=/[\u0600-\u06ff]/.test(w[0]);let pos=0;
+app.innerHTML=`<div class="bar"><button id="hm">🏠</button><span>مرحلة ${k}</span></div><div class="card"><div class="big">${w[1]}</div><p>رتّب الحروف وركّب الكلمة 🔡</p><div class="msg" id="ms"></div><div class="pal" dir="${ar?'rtl':'ltr'}">${a.map(()=>'<span class="sl"></span>').join('')}</div><div class="opts" style="grid-template-columns:repeat(4,1fr);margin-top:16px">${SH(a.map((x,i)=>i)).map(i=>`<button>${a[i]}</button>`).join('')}</div></div>`;
+document.getElementById('hm').onclick=home;say(w[0],ar?'ar':'en-US');const sl=app.querySelectorAll('.sl');
+app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(b.textContent==a[pos]){sl[pos].textContent=a[pos];pos++;b.disabled=1;b.style.opacity=.3;beep(600+pos*60,.1);if(pos==a.length){star(1);beep(880,.3);document.getElementById('ms').textContent=R(PRAISE);say(w[0],ar?'ar':'en-US');setTimeout(()=>words(k+1),1500)}}else{b.classList.add('no');beep(180,.2);setTimeout(()=>b.classList.remove('no'),350)}})}
+const RD=[['أطير في السماء ولي جناحان وريش، من أنا؟','🐦 عصفور',['🐟 سمكة','🐘 فيل','🐢 سلحفاة']],['أعيش في الماء وأسبح بذيلي، من أنا؟','🐟 سمكة',['🐱 قطة','🐦 عصفور','🐴 حصان']],['لي خرطوم طويل وأذنان كبيرتان، من أنا؟','🐘 فيل',['🦒 زرافة','🐰 أرنب','🐑 خروف']],['أضيء في الليل وأدور حول الأرض، من أنا؟','🌙 قمر',['☀️ شمس','☁️ سحابة','🌈 قوس قزح']],['أطلع في الصباح وأدفئ الأرض، من أنا؟','☀️ شمس',['🌙 قمر','⭐ نجمة','❄️ ثلج']],['أخضر من الخارج وأحمر حلو من الداخل، من أنا؟','🍉 بطيخ',['🍌 موز','🥕 جزر','🍋 ليمون']],['أصفر ومقوس وتقشرني قبل الأكل، من أنا؟','🍌 موزة',['🍎 تفاحة','🍇 عنب','🍊 برتقالة']],['أمشي ببطء وأحمل بيتي على ظهري، من أنا؟','🐢 سلحفاة',['🐰 أرنب','🐎 حصان','🐆 نمر']],['أقول مواء وأحب اللبن، من أنا؟','🐱 قطة',['🐶 كلب','🐮 بقرة','🐑 خروف']],['لي أربع عجلات وأوصلك إلى المدرسة، من أنا؟','🚗 سيارة',['✈️ طائرة','🚢 سفينة','🚲 دراجة']],['أنزل من السحاب وأسقي الزرع، من أنا؟','🌧️ مطر',['🔥 نار','🌪️ ريح','☀️ شمس']],['لي عقارب وأخبرك بالوقت، من أنا؟','⏰ ساعة',['📚 كتاب','🎈 بالون','🪑 كرسي']],['أنا ملك الغابة ولي زئير عالٍ، من أنا؟','🦁 أسد',['🐰 أرنب','🐸 ضفدع','🐝 نحلة']],['أصنع العسل الحلو، من أنا؟','🐝 نحلة',['🦋 فراشة','🐞 دعسوقة','🐜 نملة']]];
+const ST=[['ذهبت ليلى إلى الحديقة ومعها كرة حمراء، ولعبت مع صديقتها سلمى حتى غابت الشمس.','ما لون كرة ليلى؟','حمراء',['زرقاء','خضراء','صفراء']],['استيقظ أحمد مبكراً وأفطر، ثم ركب الحافلة إلى المدرسة.','بماذا ذهب أحمد إلى المدرسة؟','بالحافلة',['بالطائرة','بالدراجة','بالقارب']],['وجد الأرنب الصغير جزرة كبيرة في الحقل، فأخذها وأعطاها لأمه.','لمن أعطى الأرنب الجزرة؟','لأمه',['لصديقه','للثعلب','للقطة']],['زرع علي بذرة صغيرة وسقاها كل يوم، وبعد أيام ظهرت زهرة جميلة.','ماذا فعل علي كل يوم؟','سقى البذرة',['أكل الزهرة','نام طويلاً','رسم صورة']],['رأت النملة حبة قمح، فحملتها بصعوبة إلى بيتها لتأكلها في الشتاء.','متى ستأكل النملة الحبة؟','في الشتاء',['في الصيف','في الليل فقط','في الصباح']],['ساعدت مريم جدتها في تحضير الكعك، ثم أكلاه معاً مع الحليب.','مع ماذا أكلا الكعك؟','مع الحليب',['مع العصير','مع الشاي','مع الماء']],['خرج الصياد إلى البحر في الصباح الباكر وصاد ثلاث سمكات كبيرة.','كم سمكة صاد الصياد؟','ثلاث',['اثنتان','خمس','واحدة']]];
+function tales(k=1){E=lv+Math.floor((k-1)/4);const st=k%2==0,i=st?R(ST):R(RD),txt=i[0],q=st?i[1]:'اختاري الإجابة الصحيحة 👇',ans=st?i[2]:i[1],wr=st?i[3]:i[2],o=SH([ans,...SH(wr).slice(0,Math.min(E,3))]);
+app.innerHTML=`<div class="bar"><button id="hm">🏠</button><span>${st?'📖 قصة':'🧩 لغز'} • مرحلة ${k}</span></div><div class="card"><p style="font-size:1.6rem;line-height:1.7">${txt}</p><button class="again" id="sp">🔊 اسمعي</button><p><b>${q}</b></p><div class="msg" id="ms"></div><div class="opts">${o.map(x=>`<button>${x}</button>`).join('')}</div></div>`;
+document.getElementById('hm').onclick=home;document.getElementById('sp').onclick=()=>say(txt,'ar');say(txt,'ar');let bad=0;
+app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(b.textContent==ans){b.classList.add('ok');beep(784,.25);if(!bad)star(st?2:1);document.getElementById('ms').textContent=R(PRAISE);app.querySelectorAll('.opts button').forEach(x=>x.disabled=1);setTimeout(()=>tales(k+1),1400)}else{bad=1;b.classList.add('no');beep(180,.25);b.disabled=1}})}
+const CU=[['الفأر','🐭','صغير وسريع ويحب الجبن'],['القط','🐱','يمشي بهدوء ويحب السمك'],['الثعلب','🦊','ماكر وله ذيل كبير'],['الدب','🐻','كبير وقوي ويحب العسل'],['الببغاء','🦜','ملوّن ويقلّد الكلام']],IT=[['الكعكة','🍰'],['الجبنة','🧀'],['الكرة','⚽'],['البالون','🎈'],['التفاحة','🍎']],PL=['المطبخ','الحديقة','المدرسة','البيت'];
+function detective(k=1){E=lv+Math.floor((k-1)/2);const cu=R(CU),it=R(IT),pl=R(PL),T=[1,5,R([2,3,4])];let s=0,found=0;
+const head=()=>`<div class="bar"><button id="hm">🏠</button><span>🔎 لغز ${k} • ${'🔑'.repeat(found)}${'▫️'.repeat(3-found)}</span></div>`;
+const story=`اختفت ${it[0]} ${it[1]} من ${pl}! الجميع حزين. أنت المحقق الصغير، حل ٣ ألغاز لتجمع الأدلة وتكشف من أخذها.`;
+app.innerHTML=head()+`<div class="card"><div class="big">🕵️</div><p style="font-size:1.5rem;line-height:1.7">${story}</p><button class="again" id="go">ابدأي التحقيق 🔎</button></div>`;
+document.getElementById('hm').onclick=home;say(story,'ar');
+const step=()=>{if(s==3){star(3);return end(`اللص هو ${cu[0]} ${cu[1]}!`,`الدليل: ${cu[2]} • أعاد ${it[0]} ${it[1]} واعتذر 🎉`,()=>detective(k+1))}
+const q=G.puzzles(T[s]);let bad=0;
+app.innerHTML=head()+`<div class="card"><div class="big ${q.sm&&!q.raw?'sm':''}">${q.big}</div><p>${q.t}</p><div class="msg" id="ms"></div><div class="opts ${q.em?'em':''}">${q.o.map(o=>`<button>${o}</button>`).join('')}</div></div>`;
+document.getElementById('hm').onclick=home;if(q.say)say(...q.say);
+app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(b.textContent==String(q.a)){b.classList.add('ok');beep(784,.25);found++;s++;document.getElementById('ms').textContent='وجدنا دليلاً! 🔑';app.querySelectorAll('.opts button').forEach(x=>x.disabled=1);setTimeout(step,1100)}else{bad=1;b.classList.add('no');beep(180,.25);b.disabled=1}})};
+document.getElementById('go').onclick=step}
+const RH=[['ما الشيء الذي يكتب ولا يقرأ؟','✏️ القلم',['📖 الكتاب','👓 النظارة','🎒 الحقيبة']],['ما الشيء الذي كلما أخذت منه كبر؟','🕳️ الحفرة',['🎂 الكعكة','🌳 الشجرة','🎈 البالون']],['شيء له أسنان ولا يعض، ما هو؟','💇 المشط',['🐊 التمساح','🍴 الشوكة','🔑 المفتاح']],['يمشي بلا أرجل ويبكي بلا عيون، ما هو؟','☁️ السحاب',['🚗 السيارة','🐍 الثعبان','🌊 الموج']],['ما الشيء الذي كلما زاد نقص؟','🕛 العمر المتبقي',['🌳 الشجرة','🏠 البيت','🌸 الوردة']],['له أوراق وليس شجراً ويتحدث بلا لسان، ما هو؟','📚 الكتاب',['🌿 النبتة','🍎 التفاحة','🎒 الحقيبة']],['يملأ الغرفة ولا يشغل مكاناً، ما هو؟','💡 الضوء',['🪑 الكرسي','🧸 الدمية','📦 الصندوق']],['بيت بلا أبواب ولا نوافذ، ما هو؟','🥚 البيضة',['🏰 القلعة','🏠 الكوخ','🚪 الغرفة']],['أملكه لكن الآخرين يستعملونه أكثر مني، ما هو؟','🏷️ اسمي',['👕 قميصي','🎒 حقيبتي','🧸 لعبتي']],['يجري ولا يمشي وله فم ولا يأكل، ما هو؟','🏞️ النهر',['🐕 الكلب','🚶 الرجل','🐎 الحصان']],['كلما جفّفت به زاد بلله، ما هو؟','🧺 المنشفة',['👕 القميص','🥾 الحذاء','🧢 القبعة']]];
+const SG=[['في صباح يوم جميل، خرجت سلمى مع أخيها كريم إلى السوق مع أمهما. اشترت الأم ثلاث تفاحات وخمس برتقالات وكيساً من الخبز. وفي الطريق رأى كريم قطة صغيرة تبكي تحت شجرة، فأعطاها قطعة من الخبز. فرحت القطة وتبعتهم إلى البيت.',[['كم تفاحة اشترت الأم؟','ثلاث',['اثنتان','خمس','أربع']],['من الذي أعطى القطة الخبز؟','كريم',['سلمى','الأم','البائع']],['لماذا تبعتهم القطة؟','لأنهم أطعموها',['لأنها تحب السوق','لأنها ضاعت من أمها','لأنها تريد اللعب']]]],['كان في الغابة أسد كبير يخاف منه الجميع. ذات يوم وقع في شبكة الصياد فصار يزأر بحزن. سمعه فأر صغير فجاء مسرعاً وقرض الحبال بأسنانه حتى تحرر الأسد. ومنذ ذلك اليوم صار الأسد والفأر صديقين.',[['في ماذا وقع الأسد؟','شبكة الصياد',['حفرة عميقة','نهر','بيت الفأر']],['كيف ساعد الفأر الأسد؟','قرض الحبال',['حمله على ظهره','نادى الصياد','أعطاه طعاماً']],['ما الدرس من القصة؟','الصغير قد يساعد الكبير',['القوي لا يحتاج أحداً','الصيد جميل','الغابة خطيرة']]]],['قرر سامي أن يصنع طائرة ورقية لأخته ليلى في عيد ميلادها. أحضر ورقة ملونة وعودين رفيعين وخيطاً طويلاً. استغرق يومين في صنعها، ثم ذهبا إلى التل وأطلقاها في الهواء مع الريح. ضحكت ليلى كثيراً وقالت إنها أجمل هدية.',[['ماذا صنع سامي؟','طائرة ورقية',['سفينة ورقية','قبعة','كرة']],['كم يوماً استغرق في صنعها؟','يومين',['ساعة','أسبوعاً','ثلاثة أيام']],['أين أطلقا الطائرة؟','على التل',['في الحديقة','على الشاطئ','في المدرسة']]]]];
+function saga(k=1,st=R(SG),qi=0){const[q,a,w]=st[1][qi],o=SH([a,...w]);let bad=0;
+app.innerHTML=`<div class="bar"><button id="hm">🏠</button><span>📚 قصة ${k} • سؤال ${qi+1}/3</span></div><div class="card"><p style="font-size:1.3rem;line-height:1.8;text-align:right">${st[0]}</p><button class="again" id="sp">🔊 اسمعي</button><p><b>${q}</b></p><div class="msg" id="ms"></div><div class="opts">${o.map(x=>`<button>${x}</button>`).join('')}</div></div>`;
+document.getElementById('hm').onclick=home;document.getElementById('sp').onclick=()=>say(st[0],'ar');if(!qi)say(st[0],'ar');
+app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(b.textContent==a){b.classList.add('ok');beep(784,.25);if(!bad)star(2);document.getElementById('ms').textContent=R(PRAISE);app.querySelectorAll('.opts button').forEach(x=>x.disabled=1);setTimeout(()=>qi<2?saga(k,st,qi+1):end('أنهيتِ القصة! 📚','قصة رقم '+k,()=>saga(k+1,R(SG.filter(x=>x!=st)))),1300)}else{bad=1;b.classList.add('no');beep(180,.25);b.disabled=1}})}
+function missing(k=1){E=lv+Math.floor((k-1)/3);const n=Math.min(4+E,12),it=SH([...MP,'🍓','🍇','🚀','🎈','🐝','🌳']).slice(0,n),mi=N(0,n-1),m=it[mi];let c=Math.max(3,8-E);
+const g=h=>`<div class="mem">${it.map((x,i)=>`<div class="mc up">${i==h?'❔':x}</div>`).join('')}</div>`,bar=`<div class="bar"><button id="hm">🏠</button><span>مرحلة ${k}</span></div>`;
+app.innerHTML=bar+`<div class="card"><p>احفظي الصورة جيداً 👀 <b id="cd">${c}</b></p>${g(-1)}</div>`;document.getElementById('hm').onclick=home;
+const tick=()=>{c--;if(c>0){document.getElementById('cd').textContent=c;beep(400,.05);tm=setTimeout(tick,1000);return}
+ app.innerHTML=bar+`<div class="card"><p>أي شيء اختفى من الصورة؟ 🕵️</p>${g(mi)}<div class="msg" id="ms"></div><div class="opts em">${SH([m,...SH(it.filter(x=>x!=m)).slice(0,3)]).map(x=>`<button>${x}</button>`).join('')}</div></div>`;document.getElementById('hm').onclick=home;let bad=0;
+ app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(b.textContent==m){b.classList.add('ok');beep(784,.25);if(!bad)star(2);document.getElementById('ms').textContent=R(PRAISE);app.querySelectorAll('.opts button').forEach(x=>x.disabled=1);setTimeout(()=>missing(k+1),1300)}else{bad=1;b.classList.add('no');beep(180,.25);b.disabled=1}})};tm=setTimeout(tick,1000)}
+home();
+</script>
+</body>
+</html>

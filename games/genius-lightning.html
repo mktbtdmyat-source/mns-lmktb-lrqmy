@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عبقري بسرعة البرق</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#0b0a2a,#241b6b,#4c1d95);color:#fff;min-height:100vh;text-align:center;padding:16px}
+.app{max-width:760px;margin:auto}
+h1{font-size:clamp(28px,7vw,44px);margin:8px 0;color:#ffe66d;text-shadow:0 0 12px #ffe66d,0 0 30px #f59e0b}
+.big{font-size:56px}
+.panel{background:#ffffff14;border:1px solid #ffffff30;border-radius:24px;padding:18px;margin:15px 0}
+button{--g:#a78bfa;border:2px solid var(--g);border-radius:16px;padding:13px 15px;font:bold 17px Tahoma,Arial,sans-serif;cursor:pointer;color:#fff;background:#1e1757;box-shadow:0 0 8px var(--g),inset 0 0 8px var(--g);animation:glow 1.6s ease-in-out infinite alternate;transition:transform .15s,background .15s}
+@keyframes glow{from{box-shadow:0 0 5px var(--g),inset 0 0 5px var(--g)}to{box-shadow:0 0 22px var(--g),0 0 38px var(--g),inset 0 0 10px var(--g)}}
+button:hover:not(:disabled){transform:scale(1.04);background:#35288a}
+button:active:not(:disabled){transform:scale(.96)}
+button:disabled{cursor:default}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+.grid button:nth-child(4n+1){--g:#22d3ee}.grid button:nth-child(4n+2){--g:#f472b6}
+.grid button:nth-child(4n+3){--g:#a3e635}.grid button:nth-child(4n){--g:#fbbf24}
+.level{min-height:100px}.level small{display:block;margin-top:7px;font-weight:normal}
+.choice{min-height:68px}
+.grid .choice.correct{--g:#4ade80;background:#15803d}
+.grid .choice.wrong{--g:#fb7185;background:#be123c}
+.choice.dim{opacity:.4;animation:none;box-shadow:none}
+.main{--g:#ffe66d;margin:8px}
+.stats{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap}
+.stat{background:#ffffff1c;border-radius:14px;padding:9px 12px;min-width:88px}
+.stat b{display:block;color:#ffe66d;font-size:18px;margin-top:4px}
+.progress{height:11px;background:#ffffff30;border-radius:20px;overflow:hidden;margin:15px 0}
+.bar{height:100%;width:0;background:#ffe66d;box-shadow:0 0 12px #ffe66d;transition:width .3s}
+.timer{font-size:25px;color:#ffe66d;font-weight:bold}
+.question{font-size:clamp(21px,5vw,30px);line-height:1.8;margin:18px 0}
+.feedback{min-height:32px;font-size:18px;font-weight:bold;margin:18px 0 8px;line-height:1.7}
+.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){button{animation:none}}
+.fall{position:fixed;top:-20px;width:10px;height:15px;pointer-events:none;animation:fall 2.8s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div class="app">
+<button class="main" id="mute" onclick="toggleSound()">🔊 الصوت شغال</button>
+<div class="big">⚡🧠⚡</div>
+<h1>عبقري بسرعة البرق</h1>
+<div>فكّر بسرعة، ركّز جيدًا، واثبت أنك بطل البديهة!</div>
+
+<section id="home" class="panel">
+ <h2>🎒 اختر مرحلتك</h2>
+ <div class="grid"><button onclick="showGrades('ب')">🏫 الابتدائي</button><button onclick="showGrades('ع')">🎓 الإعدادي</button></div>
+</section>
+
+<section id="grades" class="panel hidden">
+ <h2>اختر صفك</h2>
+ <div class="grid" id="gradeList"></div>
+ <p><button class="main" onclick="show('home')">→ رجوع للمراحل</button></p>
+</section>
+
+<section id="subjects" class="panel hidden">
+ <h2>📚 اختر المادة</h2>
+ <div class="grid" id="subjectList"></div>
+ <p><button class="main" id="mode" onclick="toggleMode()"></button></p>
+ <p><button class="main" onclick="showGrades(levels[current].stage)">→ رجوع للصفوف</button></p>
+</section>
+
+<section id="game" class="panel hidden">
+ <div class="stats">
+  <div class="stat">الصف<b id="levelName"></b></div>
+  <div class="stat">النقاط<b id="score">0</b></div>
+  <div class="stat">السؤال<b id="number"></b></div>
+ </div>
+ <div class="timer" id="turn"></div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div class="timer">⏱️ <span id="time"></span> ثانية</div>
+ <div class="question" id="question"></div>
+ <div class="grid" id="choices"></div>
+ <div class="feedback" id="feedback"></div>
+ <button id="next" class="main hidden" onclick="nextQuestion()"></button>
+ <button class="main" onclick="showSubjects(current)">خروج</button>
+</section>
+
+<section id="result" class="panel hidden">
+ <div class="big" id="resultEmoji"></div>
+ <h2 id="resultTitle"></h2>
+ <p id="resultText"></p>
+ <button class="main" onclick="showSubjects(current)">اختار مادة تانية</button>
+ <button class="main" onclick="startRound()">العب تاني</button>
+</section>
+</div>
+
+<script>
+const levels=[{"stage": "ب", "name": "الأول الابتدائي", "icon": "🐣", "time": 20, "sub": {"ar": [{"q": "أول حرف في كلمة (أسد)؟", "c": ["أ", "س", "د", "م"]}, {"q": "أي كلمة تبدأ بحرف القاف؟", "c": ["قمر", "شمس", "باب", "نمر"]}, {"q": "كم حرفًا في كلمة (باب)؟", "c": ["3", "2", "4", "5"]}], "en": [{"q": "حرف A في كلمة؟", "c": ["Apple", "Ball", "Cat", "Dog"]}, {"q": "معنى Cat؟", "c": ["قطة", "كلب", "سمكة", "بطة"]}, {"q": "معنى Red؟", "c": ["أحمر", "أزرق", "أخضر", "أصفر"]}], "sc": [{"q": "نرى بواسطة؟", "c": ["العين", "الأذن", "الأنف", "اللسان"]}, {"q": "أي منها كائن حي؟", "c": ["شجرة", "حجر", "كرسي", "قلم"]}, {"q": "نسمع بواسطة؟", "c": ["الأذن", "العين", "اليد", "الأنف"]}], "so": [{"q": "علم مصر ألوانه؟", "c": ["أحمر وأبيض وأسود", "أخضر وأبيض", "أزرق وأصفر", "أحمر وأخضر"]}, {"q": "بلدنا اسمها؟", "c": ["مصر", "السودان", "ليبيا", "الأردن"]}, {"q": "من يعالج المرضى؟", "c": ["الطبيب", "النجار", "الخباز", "السائق"]}], "pc": [{"q": "نكتب على الكمبيوتر باستخدام؟", "c": ["لوحة المفاتيح", "السماعة", "الشاشة", "الطابعة"]}, {"q": "نشاهد الصور على؟", "c": ["الشاشة", "الفأرة", "لوحة المفاتيح", "السلك"]}, {"q": "نحرك المؤشر بواسطة؟", "c": ["الفأرة", "السماعة", "الطابعة", "الميكروفون"]}]}}, {"stage": "ب", "name": "الثاني الابتدائي", "icon": "🐰", "time": 20, "sub": {"ar": [{"q": "عكس كلمة (كبير)؟", "c": ["صغير", "طويل", "واسع", "ثقيل"]}, {"q": "مفرد كلمة (كتب)؟", "c": ["كتاب", "مكتبة", "كاتب", "مكتوب"]}, {"q": "أي كلمة بها مد بالألف؟", "c": ["باب", "نور", "فيل", "قلم"]}], "en": [{"q": "معنى Book؟", "c": ["كتاب", "قلم", "باب", "كرسي"]}, {"q": "الرقم Seven هو؟", "c": ["7", "6", "5", "9"]}, {"q": "معنى Father؟", "c": ["أب", "أم", "أخ", "جد"]}], "sc": [{"q": "أي حيوان يعيش في الماء؟", "c": ["السمكة", "الأسد", "الجمل", "القطة"]}, {"q": "جزء النبات تحت التربة؟", "c": ["الجذر", "الزهرة", "الورقة", "الثمرة"]}, {"q": "الشمس تشرق من؟", "c": ["الشرق", "الغرب", "الشمال", "الجنوب"]}], "so": [{"q": "من يزرع الأرض؟", "c": ["الفلاح", "الصياد", "المعلم", "الطيار"]}, {"q": "أشهر آثار الجيزة؟", "c": ["الأهرامات", "برج القاهرة", "قلعة قايتباي", "معبد الكرنك"]}, {"q": "عند عبور الطريق ننتظر الإشارة؟", "c": ["الخضراء للمشاة", "الحمراء للمشاة", "أي لون", "لا ننتظر"]}], "pc": [{"q": "نسمع الصوت من؟", "c": ["السماعة", "الشاشة", "الفأرة", "الماسح"]}, {"q": "لطباعة ورقة نستخدم؟", "c": ["الطابعة", "الكاميرا", "السماعة", "الشاشة"]}, {"q": "لتسجيل صوتنا نستخدم؟", "c": ["الميكروفون", "الطابعة", "الشاشة", "الفأرة"]}]}}, {"stage": "ب", "name": "الثالث الابتدائي", "icon": "🦊", "time": 20, "sub": {"ar": [{"q": "أي كلمة اسم؟", "c": ["مدرسة", "يلعب", "في", "كتب"]}, {"q": "الفعل الماضي من (يشرب)؟", "c": ["شرب", "اشرب", "شارب", "مشروب"]}, {"q": "أي كلمة حرف جر؟", "c": ["على", "ولد", "نام", "بيت"]}], "en": [{"q": "I ___ a student.", "c": ["am", "is", "are", "be"]}, {"q": "جمع box؟", "c": ["boxes", "boxs", "box", "boxies"]}, {"q": "معنى Teacher؟", "c": ["معلم", "طبيب", "مهندس", "فلاح"]}], "sc": [{"q": "الماء المتجمد يسمى؟", "c": ["ثلجًا", "بخارًا", "سحابًا", "ندى"]}, {"q": "أي حيوان من الثدييات؟", "c": ["الحوت", "التمساح", "الضفدع", "النسر"]}, {"q": "المغناطيس يجذب؟", "c": ["الحديد", "الخشب", "الورق", "البلاستيك"]}], "so": [{"q": "عاصمة مصر؟", "c": ["القاهرة", "الإسكندرية", "الأقصر", "أسوان"]}, {"q": "البحر شمال مصر؟", "c": ["المتوسط", "الأحمر", "الميت", "الأسود"]}, {"q": "نهر مصر العظيم؟", "c": ["النيل", "الفرات", "دجلة", "الأمازون"]}], "pc": [{"q": "أي منها جهاز إدخال؟", "c": ["لوحة المفاتيح", "الشاشة", "السماعة", "الطابعة"]}, {"q": "أي منها جهاز إخراج؟", "c": ["الشاشة", "الفأرة", "الميكروفون", "الماسح"]}, {"q": "كلمة السر نشاركها مع؟", "c": ["ولي الأمر فقط", "أي صديق", "الغرباء", "كل الناس"]}]}}, {"stage": "ب", "name": "الرابع الابتدائي", "icon": "🐯", "time": 25, "sub": {"ar": [{"q": "مثنى كلمة (قلم)؟", "c": ["قلمان", "أقلام", "قلمون", "قلمات"]}, {"q": "في (الولد نشيط)، كلمة (الولد)؟", "c": ["مبتدأ", "خبر", "فاعل", "مفعول به"]}, {"q": "مرادف كلمة (سعيد)؟", "c": ["مسرور", "حزين", "غاضب", "متعب"]}], "en": [{"q": "He ___ football every Friday.", "c": ["plays", "play", "playing", "are play"]}, {"q": "عكس hot؟", "c": ["cold", "big", "tall", "fast"]}, {"q": "ماضي eat؟", "c": ["ate", "eated", "eaten", "eats"]}], "sc": [{"q": "مصدر الطاقة الرئيسي للأرض؟", "c": ["الشمس", "القمر", "الرياح", "الفحم"]}, {"q": "الصوت ينتج عن؟", "c": ["الاهتزاز", "الضوء", "اللون", "الظل"]}, {"q": "حيوان يتخفى بتغيير لونه؟", "c": ["الحرباء", "الحصان", "البقرة", "الديك"]}], "so": [{"q": "البحر شرق مصر؟", "c": ["الأحمر", "المتوسط", "قزوين", "الأسود"]}, {"q": "مدينة تلقب بعروس البحر المتوسط؟", "c": ["الإسكندرية", "بورسعيد", "مطروح", "دمياط"]}, {"q": "السد العالي يقع في؟", "c": ["أسوان", "الأقصر", "قنا", "سوهاج"]}], "pc": [{"q": "برنامج لكتابة المستندات؟", "c": ["Word", "Paint", "Calculator", "Camera"]}, {"q": "عقل الكمبيوتر هو؟", "c": ["المعالج", "الشاشة", "السماعة", "الفأرة"]}, {"q": "وصلتك رسالة من غريب برابط؟", "c": ["لا أفتحه وأخبر أهلي", "أفتحه", "أرسله لأصحابي", "أكتب كلمة سري"]}]}}, {"stage": "ب", "name": "الخامس الابتدائي", "icon": "🦁", "time": 25, "sub": {"ar": [{"q": "خبر (أصبح) يكون؟", "c": ["منصوبًا", "مرفوعًا", "مجرورًا", "مجزومًا"]}, {"q": "جمع المذكر السالم من (معلم)؟", "c": ["معلمون", "معلمات", "معلمان", "معالم"]}, {"q": "في (أكل الولد التفاحة)، (التفاحة)؟", "c": ["مفعول به", "فاعل", "خبر", "مبتدأ"]}], "en": [{"q": "She is ___ than me.", "c": ["taller", "tall", "tallest", "more tall"]}, {"q": "___ you swim?", "c": ["Can", "Are", "Is", "Am"]}, {"q": "معنى Hospital؟", "c": ["مستشفى", "مدرسة", "مطار", "مكتبة"]}], "sc": [{"q": "عملية صنع النبات لغذائه؟", "c": ["البناء الضوئي", "التنفس", "الهضم", "التبخر"]}, {"q": "العضو المسؤول عن التنفس؟", "c": ["الرئتان", "الكليتان", "المعدة", "الكبد"]}, {"q": "الماء يغلي عند درجة؟", "c": ["100 مئوية", "50 مئوية", "0 مئوية", "200 مئوية"]}], "so": [{"q": "موحد القطرين؟", "c": ["الملك مينا", "خوفو", "رمسيس الثاني", "توت عنخ آمون"]}, {"q": "باني الهرم الأكبر؟", "c": ["خوفو", "خفرع", "منكاورع", "زوسر"]}, {"q": "قناة السويس تربط بين؟", "c": ["المتوسط والأحمر", "الأحمر والهندي", "المتوسط والأسود", "النيل والأحمر"]}], "pc": [{"q": "برنامج للجداول والحسابات؟", "c": ["Excel", "Paint", "Notepad", "Chrome"]}, {"q": "برنامج تصفح الإنترنت؟", "c": ["Chrome", "Word", "Paint", "Excel"]}, {"q": "أقوى كلمة سر؟", "c": ["Tm9#kP2x!", "123456", "password", "اسمك"]}]}}, {"stage": "ب", "name": "السادس الابتدائي", "icon": "🦅", "time": 25, "sub": {"ar": [{"q": "اسم (إنَّ) يكون؟", "c": ["منصوبًا", "مرفوعًا", "مجرورًا", "ساكنًا"]}, {"q": "أي كلمة بها همزة وصل؟", "c": ["استخرج", "أخذ", "إيمان", "أسرة"]}, {"q": "(حضر الطلاب إلا طالبًا) هذا أسلوب؟", "c": ["استثناء", "نداء", "تعجب", "استفهام"]}], "en": [{"q": "I ___ TV yesterday.", "c": ["watched", "watch", "watching", "watches"]}, {"q": "We ___ going to travel tomorrow.", "c": ["are", "is", "am", "be"]}, {"q": "معنى Environment؟", "c": ["البيئة", "الحكومة", "التجربة", "الصحة"]}], "sc": [{"q": "مركز المجموعة الشمسية؟", "c": ["الشمس", "الأرض", "القمر", "المشتري"]}, {"q": "وحدة بناء الكائن الحي؟", "c": ["الخلية", "النسيج", "العضو", "الجهاز"]}, {"q": "دوران الأرض حول محورها يسبب؟", "c": ["الليل والنهار", "الفصول", "الخسوف", "المد فقط"]}], "so": [{"q": "مؤسس مصر الحديثة؟", "c": ["محمد علي", "الخديوي إسماعيل", "أحمد عرابي", "سعد زغلول"]}, {"q": "ثورة 1919 كان زعيمها؟", "c": ["سعد زغلول", "مصطفى كامل", "أحمد عرابي", "محمد فريد"]}, {"q": "حرب أكتوبر كانت سنة؟", "c": ["1973", "1967", "1956", "1952"]}], "pc": [{"q": "برنامج للعروض التقديمية؟", "c": ["PowerPoint", "Excel", "Notepad", "Calculator"]}, {"q": "الذاكرة التي تفقد بياناتها بإغلاق الجهاز؟", "c": ["RAM", "ROM", "Hard Disk", "Flash"]}, {"q": "لنسخ النص نضغط؟", "c": ["Ctrl + C", "Ctrl + V", "Ctrl + Z", "Ctrl + P"]}]}}, {"stage": "ع", "name": "الأول الإعدادي", "icon": "🚀", "time": 30, "sub": {"ar": [{"q": "علامة رفع المثنى؟", "c": ["الألف", "الواو", "الياء", "الضمة"]}, {"q": "(ما أجمل السماء!) أسلوب؟", "c": ["تعجب", "نفي", "أمر", "نداء"]}, {"q": "علامة نصب جمع المؤنث السالم؟", "c": ["الكسرة", "الفتحة", "الياء", "الألف"]}], "en": [{"q": "Look! The baby ___.", "c": ["is sleeping", "sleeps", "slept", "sleep"]}, {"q": "There aren't ___ eggs.", "c": ["any", "some", "much", "a"]}, {"q": "ماضي buy؟", "c": ["bought", "buyed", "brought", "buys"]}], "sc": [{"q": "وحدة قياس القوة؟", "c": ["نيوتن", "جول", "متر", "كيلوجرام"]}, {"q": "أصغر جزء من العنصر؟", "c": ["الذرة", "الجزيء المركب", "الخلية", "البلورة"]}, {"q": "الكثافة تساوي؟", "c": ["الكتلة ÷ الحجم", "الحجم ÷ الكتلة", "الكتلة × الحجم", "الوزن × الطول"]}], "so": [{"q": "الكتابة المصرية القديمة؟", "c": ["الهيروغليفية", "المسمارية", "اللاتينية", "الصينية"]}, {"q": "حضارة بلاد ما بين النهرين في؟", "c": ["العراق", "اليونان", "الصين", "المغرب"]}, {"q": "خط العرض الرئيسي (صفر)؟", "c": ["خط الاستواء", "جرينتش", "مدار السرطان", "مدار الجدي"]}], "pc": [{"q": "نظام تشغيل؟", "c": ["Windows", "Word", "Google", "PowerPoint"]}, {"q": "الكيلوبايت يساوي؟", "c": ["1024 بايت", "100 بايت", "10 بايت", "8 بايت"]}, {"q": "للتراجع عن خطوة نضغط؟", "c": ["Ctrl + Z", "Ctrl + S", "Ctrl + A", "Ctrl + C"]}]}}, {"stage": "ع", "name": "الثاني الإعدادي", "icon": "🛰️", "time": 30, "sub": {"ar": [{"q": "اسم الفاعل من (كتب)؟", "c": ["كاتب", "مكتوب", "مكتب", "كتابة"]}, {"q": "اسم المفعول من (فهم)؟", "c": ["مفهوم", "فاهم", "فهيم", "تفاهم"]}, {"q": "أي مما يلي من الأسماء الخمسة؟", "c": ["أبوك", "كتابك", "قلمك", "بيتك"]}], "en": [{"q": "I have ___ finished my homework.", "c": ["just", "yesterday", "ago", "last"]}, {"q": "You ___ wear a seat belt.", "c": ["must", "can't", "might not", "mustn't"]}, {"q": "المقارنة من good؟", "c": ["better", "gooder", "best", "more good"]}], "sc": [{"q": "الغاز الأكثر في الهواء؟", "c": ["النيتروجين", "الأكسجين", "ثاني أكسيد الكربون", "الأرجون"]}, {"q": "الطبقة التي بها معظم الأوزون؟", "c": ["الستراتوسفير", "التروبوسفير", "الميزوسفير", "الثرموسفير"]}, {"q": "بقايا كائنات قديمة محفوظة في الصخور؟", "c": ["الحفريات", "المعادن", "البراكين", "النيازك"]}], "so": [{"q": "فتح مصر بقيادة؟", "c": ["عمرو بن العاص", "خالد بن الوليد", "طارق بن زياد", "سعد بن أبي وقاص"]}, {"q": "مؤسس مدينة القاهرة الفاطمية؟", "c": ["جوهر الصقلي", "صلاح الدين", "أحمد بن طولون", "قطز"]}, {"q": "قائد معركة حطين؟", "c": ["صلاح الدين", "قطز", "بيبرس", "محمد الفاتح"]}], "pc": [{"q": "لغة لبناء صفحات الويب؟", "c": ["HTML", "MP3", "JPG", "ZIP"]}, {"q": "النظام الثنائي يستخدم؟", "c": ["0 و 1", "1 و 2", "من 0 إلى 9", "الحروف"]}, {"q": "سرقة البيانات برسائل خادعة تسمى؟", "c": ["التصيد", "التنسيق", "الضغط", "التحديث"]}]}}, {"stage": "ع", "name": "الثالث الإعدادي", "icon": "👑", "time": 30, "sub": {"ar": [{"q": "(إنْ تذاكرْ تنجحْ) أداة الشرط تجزم؟", "c": ["فعلين", "فعلًا واحدًا", "اسمين", "لا تجزم"]}, {"q": "المصدر من (انطلق)؟", "c": ["انطلاق", "منطلق", "طليق", "مطلق"]}, {"q": "(العلم نور) تعبير فيه؟", "c": ["تشبيه", "استفهام", "نداء", "قسم"]}], "en": [{"q": "English ___ all over the world.", "c": ["is spoken", "speaks", "speaking", "is speak"]}, {"q": "If I were rich, I ___ travel.", "c": ["would", "will", "am", "do"]}, {"q": "The man ___ helped me is a doctor.", "c": ["who", "which", "where", "whose"]}], "sc": [{"q": "وحدة المقاومة الكهربية؟", "c": ["الأوم", "الأمبير", "الفولت", "الوات"]}, {"q": "السرعة تساوي؟", "c": ["المسافة ÷ الزمن", "الزمن ÷ المسافة", "المسافة × الزمن", "الكتلة ÷ الزمن"]}, {"q": "العدد الذري هو عدد؟", "c": ["البروتونات", "النيوترونات", "الجزيئات", "مستويات الطاقة"]}], "so": [{"q": "أكبر قارة مساحة؟", "c": ["آسيا", "إفريقيا", "أوروبا", "أستراليا"]}, {"q": "تأميم قناة السويس كان سنة؟", "c": ["1956", "1952", "1967", "1973"]}, {"q": "مقر جامعة الدول العربية؟", "c": ["القاهرة", "الرياض", "بغداد", "تونس"]}], "pc": [{"q": "لغة برمجة؟", "c": ["Python", "Windows", "Chrome", "PDF"]}, {"q": "أمر يكرر خطوات يسمى؟", "c": ["حلقة تكرار", "متغير", "تعليق", "ملف"]}, {"q": "مكان لتخزين قيمة في البرنامج؟", "c": ["متغير", "شاشة", "رابط", "مجلد"]}]}}];
+let current=0,index=0,score=0,right=0,timer=null,remaining=0,locked=false,order=[];
+const stars={};
+const $=id=>document.getElementById(id);
+const ltr=s=>/[\u0600-\u06FF]/.test(s)?s:"\u2066"+s+"\u2069";
+function show(id){clearInterval(timer);["home","grades","subjects","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function button(cls,html,fn){const b=document.createElement("button");b.className=cls;b.innerHTML=html;b.onclick=fn;return b}
+function showGrades(stage){
+ $("gradeList").innerHTML="";
+ levels.forEach((l,i)=>{
+  if(l.stage!==stage)return;
+  $("gradeList").appendChild(button("level",l.icon+" "+l.name+"<small>"+"6 مواد"+"</small>",()=>showSubjects(i)));
+ });
+ show("grades");
+}
+const SUBJECTS={ar:"📖 اللغة العربية",math:"➗ الرياضيات",en:"🔤 English",sc:"🔬 العلوم",so:"🌍 الدراسات",pc:"💻 الحاسب الآلي"};
+let subject="ar",duel=false,total=3,questions=[],points=[0,0],sound=true,audio=null;
+function showSubjects(i){
+ current=i;$("subjectList").innerHTML="";
+ for(const k in SUBJECTS){
+  const key=i+k;
+  $("subjectList").appendChild(button("level",SUBJECTS[k]+"<small>"+(stars[key]?"⭐".repeat(stars[key]):"يلا نبدأ")+"</small>",()=>{subject=k;startRound()}));
+ }
+ $("mode").textContent=duel?"👫 تحدي بين اتنين (دوس للعب لوحدك)":"🧍 لاعب واحد (دوس لتحدي الاتنين)";
+ show("subjects");
+}
+function toggleMode(){duel=!duel;showSubjects(current)}
+function toggleSound(){sound=!sound;$("mute").textContent=sound?"🔊 الصوت شغال":"🔇 الصوت مقفول";if(!sound&&window.speechSynthesis)speechSynthesis.cancel()}
+function rand(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function mathQuestion(g){
+ let a,b,t,r;
+ if(g<2){a=rand(1,g?50:9);b=rand(1,g?40:9);t=a+" + "+b;r=a+b}
+ else if(g<4){a=rand(2,g===2?9:12);b=rand(2,10);t=a+" × "+b;r=a*b}
+ else if(g<6){b=rand(3,12);r=rand(3,25);t=(r*b)+" ÷ "+b}
+ else if(g===6){a=rand(2,20);b=rand(2,20);t="(-"+a+") + "+b;r=b-a}
+ else if(g===7){a=rand(4,20);t="√"+(a*a);r=a}
+ else{a=rand(2,9);r=rand(2,12);b=rand(1,15);t=a+"x + "+b+" = "+(a*r+b)+" , x"}
+ const set=new Set([r]);while(set.size<4)set.add(r+rand(-9,9));
+ return {q:"\u2066"+t+" = ?\u2069",c:[...set].map(String)};
+}
+function startRound(){
+ index=0;score=0;right=0;points=[0,0];total=duel?6:3;
+ if(subject==="math")questions=Array.from({length:total},()=>mathQuestion(current));
+ else{
+  questions=shuffle([...levels[current].sub[subject]]);
+  if(duel){const near=current%9===0?current+1:current-1;questions=questions.concat(shuffle([...levels[near].sub[subject]]))}
+ }
+ show("game");loadQuestion();
+}
+function loadQuestion(){
+ clearInterval(timer);locked=false;
+ const l=levels[current],q=questions[index];
+ order=shuffle([0,1,2,3]);remaining=l.time;
+ $("levelName").textContent=l.name;$("score").textContent=duel?points.join(" - "):score;
+ $("turn").textContent=duel?"👉 دور اللاعب "+(index%2+1):"";
+ $("number").textContent=(index+1)+" من "+total;$("bar").style.width=index/total*100+"%";
+ $("time").textContent=remaining;$("question").textContent=q.q;
+ $("feedback").textContent="";$("next").classList.add("hidden");$("choices").innerHTML="";
+ order.forEach(k=>$("choices").appendChild(button("choice",ltr(q.c[k]),()=>answer(k))));
+ timer=setInterval(()=>{remaining--;$("time").textContent=remaining;if(remaining<=0)answer(-1)},1000);
+}
+function tone(notes){
+ if(!sound)return;
+ try{
+  audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();
+  notes.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.13;
+   o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);
+   o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.22)});
+ }catch(e){}
+}
+function say(text){
+ if(!sound||!window.speechSynthesis)return;
+ const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith("ar"));
+ if(!v)return;
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;speechSynthesis.speak(u);
+}
+function confetti(){
+ for(let i=0;i<90;i++){const d=document.createElement("div");d.className="fall";
+  d.style.left=Math.random()*98+"vw";d.style.background="hsl("+rand(0,360)+",90%,60%)";d.style.animationDelay=Math.random()+"s";
+  document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}
+}
+function answer(k){
+ if(locked)return;locked=true;clearInterval(timer);
+ const q=questions[index];
+ [...$("choices").children].forEach((b,i)=>{
+  b.disabled=true;
+  b.classList.add(order[i]===0?"correct":order[i]===k?"wrong":"dim");
+ });
+ if(k===0){
+  const p=10+remaining;score+=p;points[index%2]+=p;right++;
+  $("feedback").textContent="🎉 برافو يا بطل! (+"+p+")";tone([523,659,784]);say("برافو يا بطل");
+ }else{
+  $("feedback").textContent=(k<0?"⏰ الوقت خلص! ":"💡 ")+"الإجابة الصح: "+ltr(q.c[0]);
+  tone([220,165]);say("ولا يهمك، ركز في اللي جاي");
+ }
+ $("score").textContent=duel?points.join(" - "):score;$("bar").style.width=(index+1)/total*100+"%";
+ $("next").textContent=index===total-1?"النتيجة 🏆":"السؤال التالي ←";
+ $("next").classList.remove("hidden");
+}
+function nextQuestion(){if(index<total-1){index++;loadQuestion()}else finish()}
+function finish(){
+ show("result");
+ let s=right===total?3:right>=2?2:right?1:0;
+ if(duel){
+  const [a,b]=points;
+  $("resultEmoji").textContent=a===b?"🤝":"👑";
+  $("resultTitle").textContent=a===b?"تعادل!":"اللاعب "+(a>b?1:2)+" كسب!";
+  $("resultText").textContent="اللاعب 1: "+a+" نقطة — اللاعب 2: "+b+" نقطة";
+ }else{
+  const key=current+subject;stars[key]=Math.max(stars[key]||0,s);
+  $("resultEmoji").textContent=["💪","🌟","🏆","👑"][s];
+  $("resultTitle").textContent=["متستسلمش!","بداية حلوة!","أحسنت!","إنت عبقري!"][s];
+  $("resultText").textContent="إجابات صح: "+right+" من "+total+" — النقاط: "+score+" "+"⭐".repeat(s);
+ }
+ if(duel||s>=2){confetti();tone([523,659,784,1047]);say("مبروك يا بطل")}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أبطال الحساب</title>
+<meta name="claude:search" content="لعبة رياضيات تعليمية بالعربية بأسلوب الأنمي. يدخل الطالب اسمه ويختار مستواه، ثم يتعلم الجمع والطرح والضرب والقسمة، ويحفظ جدول الضرب، ويحل اختبارات وتحدي السرعة.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e8f4ff;--card:#fff;--ink:#22184a;--a:#ff4f8b;--b:#5b4be0;--y:#ffd23f;--ok:#12865a;--no:#c92a3f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#15102e;--card:#241c4a;--ink:#f3efff;--ok:#4ee0a0;--no:#ff7d8d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#15102e;--card:#241c4a;--ink:#f3efff;--ok:#4ee0a0;--no:#ff7d8d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.6 'Baloo Bhaijaan 2',Tahoma,sans-serif}
+main{max-width:520px;margin:auto;padding:16px;text-align:center}
+h1,h2{font-weight:800;margin:6px 0}h1{font-size:2.2rem;color:var(--a)}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:22px;box-shadow:5px 5px 0 var(--b);padding:16px;margin:14px 0}
+button,input{font:800 1.05rem 'Baloo Bhaijaan 2',Tahoma,sans-serif;border:3px solid var(--ink);border-radius:14px;padding:10px 14px;width:100%;background:var(--card);color:var(--ink);text-align:center}
+button{cursor:pointer}button:active{transform:translateY(3px)}
+button:focus-visible,input:focus-visible{outline:4px solid var(--a)}
+.go{background:var(--y);color:#22184a}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.g3{grid-template-columns:repeat(4,1fr)}
+.q{font-size:2.6rem;font-weight:800;direction:ltr}
+.ltr{direction:ltr}
+.ok{color:var(--ok)}.no{color:var(--no)}
+svg{width:120px;height:120px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const $=id=>document.getElementById(id),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const LV=[['مبتدئ (5-7)',10,5],['متوسط (8-10)',50,10],['متقدم (11-14)',200,12],['خبير (15+)',999,20]];
+const L={add:['الجمع ➕','اجمع العشرات أولاً ثم الآحاد. مثال: 27 + 15 = 30 + 12 = 42'],
+sub:['الطرح ➖','اطرح على خطوتين. مثال: 52 − 17 = 52 − 10 − 7 = 35'],
+mul:['الضرب ✖️','الضرب جمع متكرر. مثال: 4 × 3 = 3 + 3 + 3 + 3 = 12'],
+div:['القسمة ➗','القسمة عكس الضرب. 20 ÷ 4 = 5 لأن 5 × 4 = 20'],
+mix:['عمليات مختلطة 🧠','الضرب قبل الجمع والطرح. 2 + 3 × 4 = 14']};
+let name='',lv=0,best={},timer;
+try{const s=JSON.parse(localStorage.getItem('mh'))||{};name=s.name||'';lv=s.lv||0;best=s.best||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('mh',JSON.stringify({name,lv,best}))}catch(e){}};
+
+// original mascot: نجمة
+function hero(mood){const m={happy:'M48 76q12 14 24 0z',sad:'M50 82q10-10 20 0',idle:'M50 76q10 8 20 0'}[mood||'idle'];
+return `<svg viewBox="0 0 120 120" role="img" aria-label="نجمة المساعدة"><path d="M14 70Q0 8 60 8t46 62l-12 22H26Z" fill="#5b4be0"/><ellipse cx="60" cy="62" rx="36" ry="38" fill="#ffd9c2"/><path d="M22 58Q22 16 62 18q34 2 36 40L80 36l-4 14-12-18-10 18-8-12Z" fill="#5b4be0"/><g fill="#22184a"><ellipse cx="45" cy="62" rx="7" ry="10"/><ellipse cx="75" cy="62" rx="7" ry="10"/></g><g fill="#fff"><circle cx="48" cy="58" r="3"/><circle cx="78" cy="58" r="3"/></g><g fill="#ff4f8b" opacity=".5"><circle cx="34" cy="76" r="6"/><circle cx="86" cy="76" r="6"/></g><path d="${m}" fill="none" stroke="#22184a" stroke-width="3"/><path d="M92 8l4 9 10 1-8 7 3 10-9-5-9 5 2-10-7-7 10-1Z" fill="#ffd23f"/></svg>`}
+
+function show(h){clearInterval(timer);$('app').innerHTML=h;scrollTo(0,0)}
+const back=(f='home()')=>`<button onclick="${f}">رجوع</button>`;
+
+function start(){show(`<h1>أبطال الحساب</h1>${hero('happy')}<div class="card"><p>أنا نجمة! ما اسمك يا بطل؟</p><input id="n" maxlength="20" placeholder="اكتب اسمك" aria-label="اسمك"><div class="g">${LV.map((l,i)=>`<button onclick="pick(${i})" id="l${i}">${l[0]}</button>`).join('')}</div><button class="go" onclick="enter()">ابدأ المغامرة</button><p id="e" class="no"></p></div>`);$('n').value=name;pick(lv)}
+function pick(i){lv=i;LV.forEach((_,k)=>$('l'+k).className=k==i?'go':'')}
+function enter(){const v=$('n').value.trim();if(!v){$('e').textContent='اكتب اسمك أولاً';return}name=v;save();home()}
+
+function home(){show(`${hero()}<h2 id="hi"></h2><p>${LV[lv][0]}</p><div class="g">${Object.keys(L).map(k=>`<button onclick="lesson('${k}')">${L[k][0]}<br>${'⭐'.repeat(best[lv+k]||0)||'☆☆☆'}</button>`).join('')}<button onclick="table(2)">حفظ جدول الضرب 📚</button></div><button class="go" onclick="quiz('speed')">تحدي السرعة ⚡ (60 ثانية)</button><p>أفضل نتيجة في السرعة: ${best[lv+'speed']||0}</p><button onclick="start()">تغيير الاسم أو المستوى</button>`);$('hi').textContent='أهلاً '+name+'!'}
+function lesson(k){show(`<h2>${L[k][0]}</h2>${hero()}<div class="card">${L[k][1]}</div><div class="g"><button onclick="quiz('${k}',1)">تدريب</button><button class="go" onclick="quiz('${k}')">اختبار الدرس</button></div>${back()}`)}
+
+function table(n){const max=lv?12:10;show(`<h2>جدول ${n}</h2><div class="g g3">${Array.from({length:max},(_,i)=>`<button class="${n==i+1?'go':''}" onclick="table(${i+1})">${i+1}</button>`).join('')}</div><p>اضغط على علامة ؟ بعد أن تقول الجواب</p><div class="card g">${Array.from({length:max},(_,i)=>`<button class="ltr" onclick="this.textContent='${n} × ${i+1} = ${n*(i+1)}'">${n} × ${i+1} = ؟</button>`).join('')}</div><button class="go" onclick="quiz('table',0,${n})">اختبار جدول ${n}</button><p></p>${back()}`)}
+
+function make(k,t){const[,max,m]=LV[lv];
+if(k=='speed')k=['add','sub','mul','div'][R(0,3)];
+let a=R(1,max),b=R(1,max),c=R(2,m),d=R(1,m);
+if(k=='add')return[`${a} + ${b}`,a+b];
+if(k=='sub'){if(a<b&&lv<3)[a,b]=[b,a];return[`${a} − ${b}`,a-b]}
+if(k=='mul')return[`${c} × ${d}`,c*d];
+if(k=='table'){d=R(1,lv?12:10);return[`${t} × ${d}`,t*d]}
+if(k=='div')return[`${c*d} ÷ ${c}`,d];
+return R(0,1)?[`${a} + ${c} × ${d}`,a+c*d]:[`(${c} + ${d}) × ${R(2,2)}`,(c+d)*2]}
+
+let S;
+function quiz(k,train,t){S={k,train,t,i:0,score:0,time:60};
+show(`<h2 id="st"></h2><div id="face">${hero()}</div><div class="card"><div class="q" id="q"></div><input id="a" class="ltr" inputmode="numeric" autocomplete="off" aria-label="الجواب" placeholder="الجواب"><p id="fb" aria-live="polite">&nbsp;</p><button class="go" onclick="check()">تحقق</button></div>${lv==3?'<button onclick="neg()">إشارة سالب ±</button><p></p>':''}${back()}`);
+$('a').onkeydown=e=>{if(e.key=='Enter')check()};next();
+if(k=='speed'){const end=Date.now()+60000;timer=setInterval(()=>{S.time=Math.max(0,Math.ceil((end-Date.now())/1000));status();if(!S.time)done()},250)}}
+function neg(){const v=$('a').value;$('a').value=v.startsWith('-')?v.slice(1):'-'+v}
+function status(){$('st').textContent=S.k=='speed'?`⏱ ${S.time}  |  النقاط ${S.score}`:S.train?`تدريب: ${S.score} صحيحة`:`سؤال ${S.i+1} من 10`}
+function next(){S.q=make(S.k,S.t);S.lock=0;$('q').textContent=S.q[0];$('a').value='';$('a').focus();status()}
+function check(){if(S.lock)return;
+const v=$('a').value.trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('−','-');
+if(!v||isNaN(v))return;
+const ok=+v===S.q[1];S.lock=1;if(ok)S.score++;
+$('face').innerHTML=hero(ok?'happy':'sad');
+$('fb').className=ok?'ok':'no';
+$('fb').textContent=ok?'رائع! إجابة صحيحة':`الجواب الصحيح: \u200E${S.q[1]}`;
+const cur=S;
+setTimeout(()=>{if(S!==cur||!$('q'))return;S.i++;if(!S.train&&S.k!='speed'&&S.i>=10)return done();$('fb').innerHTML='&nbsp;';next()},ok?600:1800)}
+function done(){const sp=S.k=='speed',key=lv+S.k,st=S.score>=9?3:S.score>=7?2:S.score>=5?1:0;
+if(sp)best[key]=Math.max(best[key]||0,S.score);else if(L[S.k])best[key]=Math.max(best[key]||0,st);save();
+const again=`quiz('${S.k}',0,${S.t||0})`;
+show(`${hero(sp||st?'happy':'sad')}<h2 id="hi"></h2><div class="card"><div class="q">${sp?S.score:S.score+' / 10'}</div><p>${sp?'إجابات صحيحة في دقيقة':'⭐'.repeat(st)||'تدرب أكثر ثم حاول من جديد'}</p></div><button class="go" onclick="${again}">إعادة</button><p></p>${back()}`);
+$('hi').textContent='أحسنت المحاولة يا '+name}
+start();
+</script>
+</body>
+</html>

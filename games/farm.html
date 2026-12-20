@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مزرعتي السعيدة</title>
+<meta name="claude:search" content="لعبة مزرعة بسيطة للأطفال بالعربي: الطفل يزرع بذور الجزر والطماطم والذرة والبطيخ، يسقيها، يستنى لما تكبر ويحصدها، ويأكّل الفرخة والبقرة عشان يجمع بيض ولبن، ويبيع في السوق ويكسب عملات. فيها مهام صغيرة وموسيقى خفيفة. شبه ألعاب المزارع زي فارم فيل بشكل مبسّط.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#8fd3ff,#1b2f5e);--grass:light-dark(#7ccf4f,#3f7a2a);--card:light-dark(#fff,#1d2a1c);--ink:light-dark(#1f2a14,#eef7e6);--soft:light-dark(#5b6b4c,#a9bb98);--sun:#ffd23f;--red:#ff5a5f;--soil:#8a5a33}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(var(--sky) 0 230px,var(--grass) 230px);color:var(--ink);font:17px/1.55 "Baloo Bhaijaan 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:46px;padding:4px 16px;font-weight:700;color:inherit}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{max-width:1240px;margin:0 auto;padding:16px 16px 6px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:800;color:#1f3c11}
+:root[data-theme=dark] h1{color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) h1{color:#fff}}
+.hud{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.coins{display:flex;gap:6px;align-items:center;background:#fff;color:#5a3a00;border-radius:99px;padding:2px 16px 2px 8px;font-size:22px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.coins.bump{animation:bump .4s}
+@keyframes bump{50%{transform:scale(1.2)}}
+.mus{background:rgba(255,255,255,.85);color:#1f3c11;display:flex;gap:6px;align-items:center}
+.mus[aria-pressed=false]{opacity:.55}
+</style>
+<header>
+  <h1>مزرعتي السعيدة</h1>
+  <div class="hud">
+    <div class="coins" id="coinsBox"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#ffd23f" stroke="#c99400" stroke-width="3"/><path d="M15 8v14M11 11h6a2 2 0 0 1 0 4h-4a2 2 0 0 0 0 4h6" stroke="#c99400" stroke-width="2.5" fill="none"/></svg><span id="coins">10</span></div>
+    <button class="mus" id="mus" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 15V4l10-2v11" stroke="currentColor" stroke-width="2.4" fill="none"/><circle cx="5" cy="15" r="3" fill="currentColor"/><circle cx="15" cy="13" r="3" fill="currentColor"/></svg><span id="musT">الموسيقى شغّالة</span></button>
+  </div>
+</header>
+
+<style>
+.seeds{max-width:1240px;margin:0 auto;padding:6px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seeds b{font-size:16px;margin-inline-end:4px}
+.seed{background:rgba(255,255,255,.9);color:#2a2a2a;display:flex;gap:6px;align-items:center;border:3px solid transparent;padding:2px 12px 2px 8px}
+.seed[aria-pressed=true]{border-color:#ff7a1a;background:#fff4d6}
+.seed small{font-size:13px;color:#8a5a00}
+.seed:disabled{opacity:.45;cursor:not-allowed}
+</style>
+<div class="seeds" id="seeds"><b>اختار البذرة:</b></div>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:8px 16px 28px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.field{background:#6aa83f;border-radius:22px;padding:14px;box-shadow:0 8px 0 rgba(0,0,0,.15);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.plot{aspect-ratio:1;background:var(--soil);border-radius:16px;border:4px solid #6b4223;position:relative;padding:0;display:grid;place-items:center;background-image:repeating-linear-gradient(0deg,transparent 0 16px,rgba(0,0,0,.12) 16px 20px)}
+.plot svg{width:72%;height:72%}
+.plot .tag{position:absolute;bottom:6px;inset-inline:6px;font-size:14px;line-height:1.2;background:rgba(255,255,255,.88);color:#2a2a2a;border-radius:8px;padding:2px 4px}
+.plot .bar{position:absolute;top:8px;inset-inline:10px;height:10px;background:rgba(0,0,0,.3);border-radius:9px;overflow:hidden}
+.plot .bar i{display:block;height:100%;background:var(--sun);border-radius:9px}
+.plot.ready{animation:ready 1s ease-in-out infinite}
+@keyframes ready{50%{transform:translateY(-4px)}}
+.pen{background:#e8c27a;border-radius:22px;padding:14px;margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;box-shadow:0 8px 0 rgba(0,0,0,.15);border:6px solid #a86b32}
+.animal{background:#f6dca3;border-radius:16px;padding:6px;display:grid;justify-items:center;gap:0;color:#3a2a10}
+.animal svg{width:100%;max-width:150px;height:auto}
+.animal .tag{font-size:15px;text-align:center;line-height:1.3;min-height:40px}
+</style>
+<main>
+ <section>
+  <div class="field" id="field"></div>
+  <div class="pen">
+    <button class="animal" id="chicken" aria-label="الفرخة"></button>
+    <button class="animal" id="cow" aria-label="البقرة"></button>
+  </div>
+ </section>
+
+<style>
+.side{display:grid;gap:16px}
+.card{background:var(--card);border-radius:22px;padding:16px;box-shadow:0 8px 0 rgba(0,0,0,.15)}
+.card h2{margin:0 0 8px;font-size:22px;line-height:1.2}
+.basket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.item{background:light-dark(#f2f7ea,#2a3a28);border-radius:12px;padding:4px;text-align:center;font-weight:700;font-size:15px}
+.item svg{width:40px;height:40px;display:block;margin:0 auto}
+.sell{background:#ff7a1a;color:#fff;width:100%;font-size:19px;box-shadow:0 5px 0 #c85a00}
+.sell:disabled{opacity:.5;box-shadow:none}
+.tasks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tasks li{display:flex;gap:8px;align-items:center;font-size:16px}
+.tasks li i{flex:none;width:26px;height:26px;border-radius:50%;border:3px solid #9bbf7a;display:grid;place-items:center;font-style:normal;color:#fff;font-size:15px}
+.tasks li.ok i{background:#1fae6b;border-color:#1fae6b}
+.tasks li.ok span{text-decoration:line-through;color:var(--soft)}
+.msg{min-height:30px;font-weight:700;color:light-dark(#1d7a3e,#8ff0bf)}
+.toast{position:fixed;inset-inline:0;bottom:20px;margin:auto;width:fit-content;max-width:90vw;background:#1f3c11;color:#fff;padding:10px 20px;border-radius:99px;font-weight:700;opacity:0;transform:translateY(20px);transition:.3s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+</style>
+ <aside class="side">
+  <div class="card">
+    <h2>السلّة</h2>
+    <div class="basket" id="basket"></div>
+    <button class="sell" id="sell">بيع الكل في السوق</button>
+  </div>
+  <div class="card">
+    <h2>مهامك</h2>
+    <ul class="tasks" id="tasks"></ul>
+  </div>
+  <div class="card">
+    <h2>إزاي تلعب؟</h2>
+    <p style="margin:0">اختار بذرة واضغط على أرض فاضية. اضغط تاني عشان تسقيها. لما الزرعة تكبر وتتنطط، اضغط عليها واحصدها. الفرخة بتاكل ذرة وتجيب بيض، والبقرة بتاكل جزر وتجيب لبن.</p>
+  </div>
+ </aside>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const C={
+ carrot:{n:'جزر',cost:1,price:3,t:5,svg:'<path d="M50 30l-14 56q14 10 28 0z" fill="#ff8a1f"/><path d="M42 50h10M44 64h8M46 76h6" stroke="#c85a00" stroke-width="3"/><path d="M50 32q-14-24-4-28 4 12 4 28 2-18 12-24 2 14-12 24" fill="#2fa84f"/>'},
+ tomato:{n:'طماطم',cost:2,price:5,t:7,svg:'<circle cx="50" cy="58" r="32" fill="#e8332f"/><circle cx="38" cy="48" r="7" fill="#ff8a85"/><path d="M50 26l-14 6 10 2-6 10 10-6 10 6-6-10 10-2z" fill="#2fa84f"/>'},
+ corn:{n:'ذرة',cost:3,price:6,t:8,svg:'<ellipse cx="50" cy="48" rx="16" ry="34" fill="#ffd23f"/><g fill="#e6b400"><circle cx="44" cy="30" r="3"/><circle cx="56" cy="30" r="3"/><circle cx="44" cy="44" r="3"/><circle cx="56" cy="44" r="3"/><circle cx="44" cy="58" r="3"/><circle cx="56" cy="58" r="3"/></g><path d="M50 92q-30-20-22-60 6 30 22 40 16-10 22-40 8 40-22 60z" fill="#2fa84f"/>'},
+ melon:{n:'بطيخ',cost:5,price:14,t:12,svg:'<ellipse cx="50" cy="58" rx="40" ry="28" fill="#2f8f3a"/><path d="M20 50q30-10 60 0M16 60q34-8 68 0M20 70q30-8 60 0" stroke="#8fd36a" stroke-width="5" fill="none"/><path d="M50 30q4-14 14-14" stroke="#6b4223" stroke-width="4" fill="none"/>'}
+};
+const X={
+ egg:{n:'بيض',price:6,svg:'<ellipse cx="50" cy="56" rx="26" ry="34" fill="#fff6e0" stroke="#d9c49a" stroke-width="4"/>'},
+ milk:{n:'لبن',price:10,svg:'<path d="M38 20h24v14l10 14v40H28V48l10-14z" fill="#fff" stroke="#9ab" stroke-width="4"/><rect x="34" y="14" width="32" height="10" rx="3" fill="#3aa8f0"/><rect x="28" y="56" width="44" height="16" fill="#3aa8f0"/>'}
+};
+const sprout='<path d="M50 90V56" stroke="#2fa84f" stroke-width="6"/><path d="M50 62q-26-4-26-26 22 2 26 26zM50 58q24-6 26-28-24 4-26 28z" fill="#3fc35b"/>';
+const seedSvg='<ellipse cx="38" cy="66" rx="7" ry="5" fill="#5a3518"/><ellipse cx="58" cy="70" rx="7" ry="5" fill="#5a3518"/><ellipse cx="50" cy="56" rx="7" ry="5" fill="#5a3518"/>';
+const drop='<path d="M80 14q-10 14-10 20a10 10 0 0 0 20 0q0-6-10-20z" fill="#3aa8f0" stroke="#fff" stroke-width="3"/>';
+const $=s=>document.querySelector(s);
+const S={coins:10,sel:'carrot',plots:Array.from({length:6},()=>({s:'empty'})),bag:{carrot:0,tomato:0,corn:0,melon:0,egg:0,milk:0},
+ an:{chicken:{s:'hungry',food:'corn',prod:'egg',t:6},cow:{s:'hungry',food:'carrot',prod:'milk',t:9}},
+ st:{plant:0,harv:0,egg:0,milk:0,melon:0}};
+const tasks=[
+ {t:'ازرع 3 بذور',ok:()=>S.st.plant>=3},
+ {t:'احصد 5 محاصيل',ok:()=>S.st.harv>=5},
+ {t:'اجمع بيضة من الفرخة',ok:()=>S.st.egg>=1},
+ {t:'اجمع لبن من البقرة',ok:()=>S.st.milk>=1},
+ {t:'احصد بطيخة كبيرة',ok:()=>S.st.melon>=1},
+ {t:'اجمع 100 عملة',ok:()=>S.coins>=100}];
+let done=new Set();
+
+let ac,musOn=true,timer=null,nextT=0,beat=0,mG;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}}
+function note(f,t,d,v,type,dest){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(dest||ac.destination);o.start(t);o.stop(t+d+.05)}
+function fx(fs){if(!audio())return;try{fs.forEach((f,k)=>note(f,ac.currentTime+k*.09,.25,.14,'sine'))}catch(e){}}
+const mel=[392,440,523,440,392,330,392,0, 440,523,587,523,440,392,330,0, 392,440,523,587,659,587,523,440, 392,330,294,330,392,0,392,0];
+const bass=[131,175,196,131];
+function sched(){while(nextT<ac.currentTime+.4){const f=mel[beat%mel.length];if(f)note(f,nextT,.5,.045,'square',mG);if(beat%8===0)note(bass[(beat/8|0)%4],nextT,2.2,.07,'triangle',mG);nextT+=.3;beat++}}
+function startMusic(){if(!musOn||timer||!audio())return;try{if(!mG){mG=ac.createGain();mG.gain.value=.55;mG.connect(ac.destination)}nextT=ac.currentTime+.1;timer=setInterval(sched,120)}catch(e){}}
+function stopMusic(){clearInterval(timer);timer=null}
+$('#mus').addEventListener('click',()=>{musOn=!musOn;$('#mus').setAttribute('aria-pressed',musOn);$('#musT').textContent=musOn?'الموسيقى شغّالة':'الموسيقى مقفولة';musOn?startMusic():stopMusic()});
+document.addEventListener('visibilitychange',()=>document.hidden?stopMusic():(started&&startMusic()));
+let started=false;document.addEventListener('pointerdown',()=>{if(!started){started=true;startMusic()}},{once:false});
+
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2000)}
+function coins(d){S.coins+=d;$('#coins').textContent=S.coins;const b=$('#coinsBox');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}
+const svg=(inner,extra='')=>`<svg viewBox="0 0 100 100" aria-hidden="true">${inner}${extra}</svg>`;
+
+function seeds(){
+  $('#seeds').innerHTML='<b>اختار البذرة:</b>'+Object.entries(C).map(([k,c])=>`<button class="seed" data-k="${k}" aria-pressed="${S.sel===k}" ${S.coins<c.cost?'disabled':''}><svg width="32" height="32" viewBox="0 0 100 100" aria-hidden="true">${c.svg}</svg>${c.n} <small>${c.cost} عملة</small></button>`).join('');
+}
+$('#seeds').addEventListener('click',e=>{const b=e.target.closest('.seed');if(!b)return;S.sel=b.dataset.k;seeds()});
+
+function field(){
+  const now=Date.now();
+  $('#field').innerHTML=S.plots.map((p,i)=>{
+    let inner='',tag='',bar='',cls='';
+    if(p.s==='empty'){tag='أرض فاضية: ازرع هنا'}
+    else if(p.s==='thirsty'){inner=svg(seedSvg,drop);tag=`${C[p.c].n}: عطشانة، اسقيها`}
+    else if(p.s==='grow'){const k=Math.min(1,(now-p.t0)/(C[p.c].t*1000));inner=svg(k<.5?sprout:`<g transform="translate(50 60) scale(.65) translate(-50 -60)">${C[p.c].svg}</g>`);bar=`<span class="bar"><i style="width:${k*100}%"></i></span>`;tag=`${C[p.c].n} بتكبر...`;if(k>=1){p.s='ready'}}
+    if(p.s==='ready'){inner=svg(C[p.c].svg);tag=`${C[p.c].n} جاهزة! احصدها`;cls='ready';bar=''}
+    return `<button class="plot ${cls}" data-i="${i}" aria-label="${tag}">${bar}${inner}<span class="tag">${tag}</span></button>`;
+  }).join('');
+}
+$('#field').addEventListener('click',e=>{
+  const b=e.target.closest('.plot');if(!b)return;const p=S.plots[b.dataset.i];
+  if(p.s==='empty'){const c=C[S.sel];if(S.coins<c.cost){toast('محتاج عملات أكتر! بيع حاجة من السلّة');return}coins(-c.cost);p.s='thirsty';p.c=S.sel;S.st.plant++;fx([330,392])}
+  else if(p.s==='thirsty'){p.s='grow';p.t0=Date.now();p.g=0;fx([523,659,784]);toast('شربت ميّة وهتبدأ تكبر')}
+  else if(p.s==='ready'){S.bag[p.c]++;S.st.harv++;if(p.c==='melon')S.st.melon++;toast(`حصدت ${C[p.c].n}!`);p.s='empty';fx([659,784,988])}
+  else toast('لسه بتكبر، استنى شوية');
+  update();
+});
+
+const chickSvg=s=>`<svg viewBox="0 0 160 120" aria-hidden="true"><ellipse cx="80" cy="74" rx="40" ry="32" fill="#fff" stroke="#ddd" stroke-width="3"/><circle cx="112" cy="46" r="20" fill="#fff" stroke="#ddd" stroke-width="3"/><path d="M104 28q4-10 8-2 4-10 8 0 6-4 4 6z" fill="#ff5a5f"/><path d="M130 46l12 4-12 4z" fill="#ffb020"/><circle cx="116" cy="42" r="3" fill="#222"/><path d="M60 104v10M90 104v10" stroke="#ffb020" stroke-width="4"/>${s==='busy'?'<text x="30" y="30" font-size="26" fill="#3a2a10">...</text>':''}${s==='ready'?'<ellipse cx="34" cy="98" rx="12" ry="16" fill="#fff6e0" stroke="#d9c49a" stroke-width="3"/>':''}</svg>`;
+const cowSvg=s=>`<svg viewBox="0 0 160 120" aria-hidden="true"><rect x="30" y="40" width="90" height="50" rx="22" fill="#fff" stroke="#ccc" stroke-width="3"/><ellipse cx="60" cy="58" rx="14" ry="10" fill="#222"/><ellipse cx="96" cy="72" rx="10" ry="8" fill="#222"/><rect x="110" y="30" width="36" height="40" rx="14" fill="#fff" stroke="#ccc" stroke-width="3"/><ellipse cx="128" cy="62" rx="16" ry="10" fill="#ffb3c1"/><circle cx="120" cy="44" r="3" fill="#222"/><circle cx="136" cy="44" r="3" fill="#222"/><path d="M112 30l-6-10M144 30l6-10" stroke="#c9a24a" stroke-width="5"/><path d="M42 88v22M60 88v22M92 88v22M108 88v22" stroke="#ddd" stroke-width="8"/>${s==='busy'?'<text x="20" y="30" font-size="26" fill="#3a2a10">...</text>':''}${s==='ready'?'<g transform="translate(0 50) scale(.6)"><path d="M38 20h24v14l10 14v40H28V48l10-14z" fill="#fff" stroke="#9ab" stroke-width="5"/><rect x="34" y="14" width="32" height="10" fill="#3aa8f0"/></g>':''}</svg>`;
+function animals(){
+  for(const k of ['chicken','cow']){
+    const a=S.an[k],food=C[a.food].n,prod=X[a.prod].n;
+    const tag=a.s==='hungry'?`جعانة! أكّلها ${food} (معاك ${S.bag[a.food]})`:a.s==='busy'?'بتاكل...':`جابت ${prod}! اضغط واجمعه`;
+    $('#'+k).innerHTML=(k==='chicken'?chickSvg:cowSvg)(a.s)+`<span class="tag"><b>${k==='chicken'?'الفرخة':'البقرة'}</b><br>${tag}</span>`;
+  }
+}
+['chicken','cow'].forEach(k=>$('#'+k).addEventListener('click',()=>{
+  const a=S.an[k];
+  if(a.s==='hungry'){if(S.bag[a.food]<1){toast(`محتاج ${C[a.food].n}! ازرعه واحصده الأول`);return}S.bag[a.food]--;a.s='busy';fx([392,494]);setTimeout(()=>{a.s='ready';update()},a.t*1000)}
+  else if(a.s==='ready'){S.bag[a.prod]++;S.st[a.prod]++;a.s='hungry';fx([659,784,988]);toast(`جمعت ${X[a.prod].n}!`)}
+  update();
+}));
+
+function basket(){
+  const all={...C,...X};
+  $('#basket').innerHTML=Object.keys(S.bag).map(k=>`<div class="item"><svg viewBox="0 0 100 100" aria-hidden="true">${all[k].svg}</svg>${all[k].n}: ${S.bag[k]}</div>`).join('');
+  $('#sell').disabled=!Object.values(S.bag).some(v=>v>0);
+}
+$('#sell').addEventListener('click',()=>{
+  const all={...C,...X};let sum=0;for(const k in S.bag){sum+=S.bag[k]*all[k].price;S.bag[k]=0}
+  if(sum){coins(sum);fx([523,659,784,1046]);toast(`بعت كل حاجة وكسبت ${sum} عملة!`)}
+  update();
+});
+
+function tasksR(){
+  $('#tasks').innerHTML=tasks.map((t,i)=>{const ok=t.ok();if(ok&&!done.has(i)){done.add(i);setTimeout(()=>{toast(`برافو! خلصت مهمة: ${t.t}`);fx([784,988,1175])},300)}return `<li class="${ok||done.has(i)?'ok':''}"><i>${ok||done.has(i)?'✓':''}</i><span>${t.t}</span></li>`}).join('');
+  if(done.size===tasks.length&&!S.won){S.won=true;setTimeout(()=>toast('مبروك! بقيت أشطر مزارع في القرية'),2400)}
+}
+function update(){$('#coins').textContent=S.coins;seeds();field();animals();basket();tasksR()}
+update();
+const stage=p=>{const k=(Date.now()-p.t0)/(C[p.c].t*1000);return k>=1?2:k>=.5?1:0};
+setInterval(()=>{
+  let redraw=false;
+  S.plots.forEach((p,i)=>{if(p.s!=='grow')return;const g=stage(p);if(g!==p.g){p.g=g;redraw=true}
+    const bar=document.querySelector(`.plot[data-i="${i}"] .bar i`);if(bar)bar.style.width=Math.min(100,(Date.now()-p.t0)/(C[p.c].t*10))+'%'});
+  if(redraw){field();fx([880])}
+},300);
+}
+</script>
+</body>
+</html>

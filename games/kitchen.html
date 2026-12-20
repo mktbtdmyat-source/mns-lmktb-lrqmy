@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مطبخي الصغير</title>
+<meta name="claude:search" content="لعبة مطبخ للأطفال بالعربي: زبون بيطلب ساندوتش أو بيتزا أو عصير، والطفل يختار المكونات الصح ويحطها ويقدّم الطلب. كل يوم فيه زباين أكتر وطلبات أصعب، ويكسب عملات وبقشيش ونجوم. شبه ألعاب المطاعم والطبخ بشكل مبسّط.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ff7a59,#3a1a14);--wall:light-dark(#fff1d6,#2b211c);--card:light-dark(#fff,#2f2520);--ink:light-dark(#3a1d10,#fbeee6);--soft:light-dark(#8a5a44,#c9a896);--sun:#ffd23f;--mint:#2fbf8a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Baloo Bhaijaan 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:46px;padding:4px 16px;font-weight:700;color:inherit}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{max-width:1240px;margin:0 auto;padding:16px 16px 6px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;color:#fff}
+h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:800}
+.hud{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{background:#fff;color:#7a3a10;border-radius:99px;padding:2px 14px;font-weight:800;font-size:19px;display:flex;gap:6px;align-items:center}
+.pill.bump{animation:bump .4s}@keyframes bump{50%{transform:scale(1.2)}}
+.mus{background:rgba(255,255,255,.2);color:#fff;display:flex;gap:6px;align-items:center}
+.mus[aria-pressed=false]{opacity:.55}
+</style>
+<header>
+  <h1>مطبخي الصغير</h1>
+  <div class="hud">
+    <span class="pill" id="day">اليوم 1</span>
+    <span class="pill" id="coinsBox"><svg width="24" height="24" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#ffd23f" stroke="#c99400" stroke-width="3"/></svg><span id="coins">0</span></span>
+    <button class="mus" id="mus" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 15V4l10-2v11" stroke="currentColor" stroke-width="2.4" fill="none"/><circle cx="5" cy="15" r="3" fill="currentColor"/><circle cx="15" cy="13" r="3" fill="currentColor"/></svg><span id="musT">الموسيقى شغّالة</span></button>
+  </div>
+</header>
+
+<style>
+.shop{max-width:1240px;margin:0 auto;padding:8px 16px 28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}
+@media(max-width:820px){.shop{grid-template-columns:minmax(0,1fr)}}
+.kit{align-self:start}
+.box{background:var(--wall);border-radius:24px;padding:16px;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.cust{display:flex;gap:12px;align-items:flex-end}
+.cust svg.face{flex:none;width:120px;height:140px}
+.order{flex:1;background:var(--card);border-radius:18px;padding:12px;position:relative;border:3px solid #ffb38f}
+.order::after{content:"";position:absolute;inset-inline-start:-14px;bottom:24px;border:12px solid transparent;border-inline-end-color:#ffb38f}
+.order b{display:block;font-size:19px;line-height:1.3}
+.wants{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.want{background:light-dark(#fff4e8,#3a2d26);border-radius:12px;padding:2px 8px 2px 4px;display:flex;gap:4px;align-items:center;font-size:15px;font-weight:700}
+.want svg{width:34px;height:34px}
+.want.have{outline:3px solid var(--mint)}
+.pat{margin-top:12px;font-size:14px;color:var(--soft)}
+.pat div{height:12px;background:light-dark(#f3dcc9,#4a3a32);border-radius:99px;overflow:hidden}
+.pat i{display:block;height:100%;background:var(--mint);border-radius:99px;transition:width .25s linear}
+.say{min-height:56px;margin-top:12px;font-weight:700;font-size:18px;border-radius:14px;padding:8px 12px;display:none}
+.say.ok{display:block;background:light-dark(#dff7ea,#123b2a);color:light-dark(#0d6b40,#8ff0bf)}
+.say.no{display:block;background:light-dark(#ffe6e6,#4a1a20);color:light-dark(#b3262b,#ffb3b5)}
+.served{margin-top:10px;display:flex;gap:6px;align-items:center;font-size:15px}
+.served i{width:22px;height:22px;border-radius:50%;background:light-dark(#f3dcc9,#4a3a32)}
+.served i.on{background:var(--mint)}
+</style>
+<div class="shop">
+<section class="box" aria-live="polite">
+  <div class="cust">
+    <svg class="face" id="face" viewBox="0 0 120 140" aria-hidden="true"></svg>
+    <div class="order"><b id="ask"></b><div class="wants" id="wants"></div></div>
+  </div>
+  <div class="pat"><span>صبر الزبون</span><div><i id="pat" style="width:100%"></i></div></div>
+  <div class="say" id="say"></div>
+  <div class="served" id="served"></div>
+</section>
+
+<style>
+.kit{display:grid;gap:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:light-dark(#ffe3d3,#3a2d26);color:var(--ink)}
+.tab[aria-pressed=true]{background:#ff7a59;color:#fff}
+.plateWrap{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:light-dark(#ffd9c2,#3a2a22);border-radius:20px;padding:8px;background-image:repeating-linear-gradient(45deg,transparent 0 22px,rgba(255,255,255,.25) 22px 44px)}
+#plate{width:min(100%,300px);height:auto;display:block}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.ing{background:var(--card);border-radius:16px;display:grid;justify-items:center;padding:6px 4px;font-size:15px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.ing svg{width:46px;height:46px}
+.ing:active{transform:translateY(3px);box-shadow:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts button{flex:1}
+.undo{background:light-dark(#ffe3d3,#3a2d26);color:var(--ink)}
+.serve{background:var(--mint);color:#fff;font-size:20px;box-shadow:0 5px 0 #1d8a62;flex:2!important}
+.serve:disabled{opacity:.5;box-shadow:none}
+</style>
+<section class="box kit">
+  <div class="plateWrap"><svg id="plate" viewBox="0 0 200 200" role="img" aria-label="الطبق"></svg></div>
+  <div class="shelf" id="shelf"></div>
+  <div class="acts">
+    <button class="undo" id="undo">شيل آخر حاجة</button>
+    <button class="undo" id="clear">فضّي الطبق</button>
+    <button class="serve" id="serve">قدّم الطلب</button>
+  </div>
+</section>
+</div>
+
+<style>
+.over{position:fixed;inset:0;background:rgba(40,15,5,.65);display:grid;place-items:center;padding:16px;z-index:5}
+.over[hidden]{display:none}
+.panel{background:var(--card);border-radius:24px;padding:22px;text-align:center;max-width:440px;width:100%;border:6px solid #ffb38f}
+.panel h2{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.1;color:#ff5a2a}
+.stars{font-size:46px;color:#ccc;letter-spacing:6px}.stars .on{color:#f2b400}
+.go{background:#ff7a59;color:#fff;width:100%;font-size:20px;margin-top:12px;box-shadow:0 5px 0 #c94f2f}
+</style>
+<div class="over" id="over"><div class="panel">
+  <h2 id="ot">أهلاً يا شيف!</h2>
+  <div class="stars" id="stars"></div>
+  <p id="om">المطعم فتح والزباين جايين. كل زبون هيطلب أكلة، وانت تختار المكونات اللي طلبها بالظبط وتقدّمها قبل ما صبره يخلص.</p>
+  <button class="go" id="ob">افتح المطعم</button>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+// ingredient icons (60x60) + how they look on the plate
+const I={
+ cheese:{n:'جبنة',ic:'<path d="M8 40l44-22v24H8z" fill="#ffd23f" stroke="#d9a800" stroke-width="3"/><circle cx="30" cy="36" r="4" fill="#e6b400"/><circle cx="44" cy="30" r="3" fill="#e6b400"/>'},
+ tomato:{n:'طماطم',ic:'<circle cx="30" cy="34" r="20" fill="#e8332f"/><path d="M30 14l-8 4 6 1-4 6 6-4 6 4-4-6 6-1z" fill="#2fa84f"/>'},
+ lettuce:{n:'خس',ic:'<path d="M8 34q6-16 22-18 16 2 22 18-10 14-22 12-12 2-22-12z" fill="#5fd14a" stroke="#2f9a2a" stroke-width="3"/><path d="M30 18v28" stroke="#2f9a2a" stroke-width="2"/>'},
+ cucumber:{n:'خيار',ic:'<circle cx="30" cy="30" r="20" fill="#2f8f3a"/><circle cx="30" cy="30" r="15" fill="#c9f2a0"/><g fill="#8fbf5a"><circle cx="30" cy="24" r="2"/><circle cx="25" cy="33" r="2"/><circle cx="35" cy="33" r="2"/></g>'},
+ egg:{n:'بيض',ic:'<ellipse cx="30" cy="32" rx="22" ry="16" fill="#fff" stroke="#ddd" stroke-width="2"/><circle cx="30" cy="31" r="8" fill="#ffc21a"/>'},
+ chicken:{n:'فراخ',ic:'<path d="M14 40q-4-20 16-24 20 0 18 18-2 14-20 12z" fill="#c98a4a" stroke="#8a5a2a" stroke-width="3"/><path d="M22 30h14M24 38h10" stroke="#8a5a2a" stroke-width="2"/>'},
+ sauce:{n:'صلصة',ic:'<path d="M18 22h24l-3 30H21z" fill="#d6332c"/><rect x="20" y="14" width="20" height="8" rx="2" fill="#fff" stroke="#ccc"/>'},
+ olive:{n:'زيتون',ic:'<ellipse cx="22" cy="32" rx="10" ry="12" fill="#2a2a2a"/><ellipse cx="22" cy="32" rx="4" ry="5" fill="#d6332c"/><ellipse cx="40" cy="30" rx="10" ry="12" fill="#2a2a2a"/><ellipse cx="40" cy="30" rx="4" ry="5" fill="#d6332c"/>'},
+ pepper:{n:'فلفل',ic:'<path d="M20 22q10-6 20 0 6 14-2 26-8 6-16 0-8-12-2-26z" fill="#3fbf4a"/><path d="M30 20v-8" stroke="#2a7a2a" stroke-width="4"/>'},
+ mush:{n:'مشروم',ic:'<path d="M10 32q0-20 20-20t20 20z" fill="#c98a5a"/><rect x="24" y="32" width="12" height="16" rx="4" fill="#f3e0c8"/>'},
+ banana:{n:'موز',ic:'<path d="M10 20q6 30 40 26-26-4-30-30z" fill="#ffd23f" stroke="#c9a200" stroke-width="3"/>'},
+ straw:{n:'فراولة',ic:'<path d="M30 52q-20-14-16-28 16-6 32 0 4 14-16 28z" fill="#e8332f"/><path d="M20 22l10-8 10 8-10 2z" fill="#2fa84f"/><g fill="#ffe08a"><circle cx="24" cy="30" r="1.6"/><circle cx="34" cy="32" r="1.6"/><circle cx="29" cy="40" r="1.6"/></g>'},
+ orange:{n:'برتقال',ic:'<circle cx="30" cy="32" r="20" fill="#ff8a1f"/><path d="M30 12q4-6 10-4-4 6-10 4z" fill="#2fa84f"/><circle cx="24" cy="26" r="4" fill="#ffb366"/>'},
+ mango:{n:'مانجا',ic:'<path d="M14 36q0-22 22-22 12 4 10 20-4 18-20 16-12-2-12-14z" fill="#ffb020"/><path d="M40 16q2-8 8-8" stroke="#2fa84f" stroke-width="4" fill="none"/>'},
+ milk:{n:'لبن',ic:'<path d="M22 12h16v8l6 8v24H16V28l6-8z" fill="#fff" stroke="#9ab" stroke-width="3"/><rect x="16" y="34" width="28" height="10" fill="#3aa8f0"/>'},
+ apple:{n:'تفاح',ic:'<path d="M30 20q-20-8-20 14 2 20 20 18 18 2 20-18 0-22-20-14z" fill="#e8332f"/><path d="M30 20q0-8 6-10" stroke="#6b3d1f" stroke-width="3" fill="none"/>'}
+};
+const COL={banana:'#ffe066',straw:'#ff4d6a',orange:'#ff9a2a',mango:'#ffbe2a',milk:'#fff8f0',apple:'#ffd9a0'};
+const KINDS={
+ sandwich:{n:'ساندوتش',items:['cheese','tomato','lettuce','cucumber','egg','chicken']},
+ pizza:{n:'بيتزا',items:['sauce','cheese','olive','pepper','mush','tomato']},
+ juice:{n:'عصير',items:['banana','straw','orange','mango','milk','apple']}
+};
+const PEOPLE=[{n:'سلمى',skin:'#f1c19a',hair:'#3a1d10',shirt:'#3a8dff',long:true},{n:'عمر',skin:'#c98a5a',hair:'#1a1a1a',shirt:'#2fbf8a'},{n:'تيتا سعاد',skin:'#f3d2b3',hair:'#d8d8d8',shirt:'#9b5cf0',long:true},{n:'جدو حسن',skin:'#d9a27a',hair:'#eee',shirt:'#ff8a1f',beard:true},{n:'ياسين',skin:'#a86e44',hair:'#2a1a10',shirt:'#ff5a8a'}];
+
+let day=1,coins=0,kind='sandwich',plate=[],order=null,cust=null,served=0,perDay=5,good=0,pat=1,patT,startT,busy=true;
+
+// audio
+let ac,musOn=true,timer=null,nextT=0,beat=0,mG;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}}
+function note(f,t,d,v,type,dest){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(dest||ac.destination);o.start(t);o.stop(t+d+.05)}
+function fx(fs,type='sine'){if(!audio())return;try{fs.forEach((f,k)=>note(f,ac.currentTime+k*.08,.22,.14,type))}catch(e){}}
+const mel=[659,0,784,659,523,0,587,659, 698,0,659,587,523,0,392,0, 523,587,659,0,784,880,784,0, 659,587,523,587,659,0,0,0];
+function sched(){while(nextT<ac.currentTime+.4){const f=mel[beat%mel.length];if(f)note(f,nextT,.3,.04,'triangle',mG);if(beat%2===0)note([131,131,175,196][(beat/8|0)%4]*(beat%4?1.5:1),nextT,.3,.05,'sine',mG);nextT+=.22;beat++}}
+function startMusic(){if(!musOn||timer||!audio())return;try{if(!mG){mG=ac.createGain();mG.gain.value=.6;mG.connect(ac.destination)}nextT=ac.currentTime+.1;timer=setInterval(sched,100)}catch(e){}}
+function stopMusic(){clearInterval(timer);timer=null}
+$('#mus').addEventListener('click',()=>{musOn=!musOn;$('#mus').setAttribute('aria-pressed',musOn);$('#musT').textContent=musOn?'الموسيقى شغّالة':'الموسيقى مقفولة';musOn?startMusic():stopMusic()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMusic();else if(!busy)startMusic()});
+
+const ic=(k,s=46)=>`<svg viewBox="0 0 60 60" width="${s}" height="${s}" aria-hidden="true">${I[k].ic}</svg>`;
+
+function face(p,mood){
+  const mouth=mood==='happy'?'<path d="M46 74q14 14 28 0" stroke="#3a1d10" stroke-width="4" fill="#fff"/>':mood==='sad'?'<path d="M48 80q12-10 24 0" stroke="#3a1d10" stroke-width="4" fill="none"/>':'<path d="M50 76q10 6 20 0" stroke="#3a1d10" stroke-width="4" fill="none"/>';
+  $('#face').innerHTML=`<rect x="22" y="100" width="76" height="40" rx="24" fill="${p.shirt}"/>${p.long?`<path d="M24 56q0-40 36-40t36 40v40H24z" fill="${p.hair}"/>`:''}<circle cx="60" cy="60" r="34" fill="${p.skin}"/><path d="M26 52q4-32 34-32t34 32q-14-14-34-16-20 2-34 16z" fill="${p.hair}"/>${p.beard?`<path d="M32 70q28 34 56 0q-4 26-28 26T32 70z" fill="${p.hair}"/>`:''}<circle cx="48" cy="58" r="4" fill="#3a1d10"/><circle cx="72" cy="58" r="4" fill="#3a1d10"/><circle cx="40" cy="70" r="5" fill="#ff8a8a" opacity=".5"/><circle cx="80" cy="70" r="5" fill="#ff8a8a" opacity=".5"/>${mouth}`;
+}
+
+function drawPlate(){
+  let s='';
+  if(kind==='sandwich'){
+    s='<ellipse cx="100" cy="176" rx="92" ry="18" fill="#fff" stroke="#ddd" stroke-width="3"/><path d="M30 166h140q4-14-10-16H40q-14 2-10 16z" fill="#e0a85a"/>';
+    let y=150;
+    for(const k of plate){
+      const L={cheese:`<path d="M34 ${y}h132v-8H34z" fill="#ffd23f"/><path d="M60 ${y}l8 10 8-10M120 ${y}l8 12 8-12" fill="#ffd23f"/>`,
+       tomato:`<g fill="#e8332f"><ellipse cx="62" cy="${y-5}" rx="24" ry="7"/><ellipse cx="100" cy="${y-5}" rx="24" ry="7"/><ellipse cx="138" cy="${y-5}" rx="24" ry="7"/></g>`,
+       lettuce:`<path d="M26 ${y}q10-14 20 0q10-14 20 0q10-14 20 0q10-14 20 0q10-14 20 0q10-14 20 0q10-14 20 0q10-14 20 0z" fill="#5fd14a"/>`,
+       cucumber:`<g fill="#2f8f3a"><ellipse cx="56" cy="${y-5}" rx="18" ry="6"/><ellipse cx="90" cy="${y-5}" rx="18" ry="6"/><ellipse cx="124" cy="${y-5}" rx="18" ry="6"/><ellipse cx="150" cy="${y-5}" rx="14" ry="6"/></g>`,
+       egg:`<ellipse cx="100" cy="${y-5}" rx="64" ry="8" fill="#fff"/><ellipse cx="80" cy="${y-6}" rx="12" ry="5" fill="#ffc21a"/><ellipse cx="122" cy="${y-6}" rx="12" ry="5" fill="#ffc21a"/>`,
+       chicken:`<rect x="36" y="${y-12}" width="128" height="12" rx="6" fill="#c98a4a"/><path d="M50 ${y-6}h100" stroke="#8a5a2a" stroke-width="2" stroke-dasharray="10 8"/>`}[k];
+      s+=L;y-=12;
+    }
+    if(!plate.length)s+='<text x="100" y="110" text-anchor="middle" font-size="16" fill="#8a5a44" font-family="Baloo Bhaijaan 2">حط المكونات هنا</text>';
+  }else if(kind==='pizza'){
+    s='<circle cx="100" cy="100" r="92" fill="#e0a85a"/><circle cx="100" cy="100" r="78" fill="#f6d79a"/>';
+    const pos=[[70,70],[130,72],[100,100],[66,128],[134,128],[100,150],[100,52],[146,100],[54,100]];
+    for(const k of plate){
+      if(k==='sauce')s+='<circle cx="100" cy="100" r="74" fill="#d6332c"/>';
+      else if(k==='cheese')s+='<path d="M40 100q10-50 60-58 54 6 60 58-6 52-60 58-52-6-60-58z" fill="#ffe27a" opacity=".92"/>';
+      else{const o={olive:0,pepper:2,mush:4,tomato:6}[k];s+=pos.map((p,j)=>`<g transform="translate(${p[0]+((j*7+o*3)%11)-18} ${p[1]+((j*5+o*7)%9)-18}) scale(.6)">${I[k].ic}</g>`).filter((_,j)=>(j+o)%2===0).join('')}
+    }
+    if(!plate.length)s+='<text x="100" y="106" text-anchor="middle" font-size="16" fill="#8a5a44" font-family="Baloo Bhaijaan 2">العجينة جاهزة</text>';
+  }else{
+    s='<path d="M52 30h96l-12 150H64z" fill="#eaf6ff" stroke="#9ac" stroke-width="4"/>';
+    const h=130/Math.max(4,plate.length);let y=176;
+    plate.forEach(k=>{s+=`<path d="M${64-((176-y)/150)*12} ${y}L${136+((176-y)/150)*12} ${y}l${(h/150)*12} ${-h}H${64-((176-y+h)/150)*12}z" fill="${COL[k]}"/>`;y-=h});
+    s+='<rect x="120" y="8" width="8" height="70" rx="4" fill="#ff5a8a" transform="rotate(14 124 40)"/>';
+    plate.forEach((k,j)=>{s+=`<g transform="translate(${150} ${150-j*26}) scale(.42)">${I[k].ic}</g>`});
+    if(!plate.length)s+='<text x="100" y="110" text-anchor="middle" font-size="16" fill="#8a5a44" font-family="Baloo Bhaijaan 2">الكوباية فاضية</text>';
+  }
+  $('#plate').innerHTML=s;
+  $('#serve').disabled=!plate.length||busy;
+  document.querySelectorAll('.want').forEach(w=>w.classList.toggle('have',plate.includes(w.dataset.k)));
+}
+
+function shelf(){
+  $('#shelf').innerHTML=KINDS[kind].items.map(k=>`<button class="ing" data-k="${k}">${ic(k)}${I[k].n}</button>`).join('');
+}
+$('#shelf').addEventListener('click',e=>{const b=e.target.closest('.ing');if(!b||busy)return;if(plate.length>=7){say('no','الطبق اتملى!');return}plate.push(b.dataset.k);fx([520+plate.length*40]);drawPlate()});
+$('#undo').addEventListener('click',()=>{plate.pop();drawPlate()});
+$('#clear').addEventListener('click',()=>{plate=[];drawPlate()});
+
+function say(c,t){const e=$('#say');e.className='say '+c;e.textContent=t}
+function servedR(){$('#served').innerHTML='زباين النهارده: '+Array.from({length:perDay},(_,j)=>`<i class="${j<served?'on':''}"></i>`).join('')}
+
+function newCustomer(){
+  cust=PEOPLE[Math.floor(Math.random()*PEOPLE.length)];
+  const ks=Object.keys(KINDS);kind=ks[Math.floor(Math.random()*ks.length)];
+  const n=Math.min(2+day-1,5)+(Math.random()<.4?1:0);
+  const pool=[...KINDS[kind].items];
+  if(kind==='pizza'){pool.splice(0,1)} // sauce always
+  const pick=[];while(pick.length<Math.min(n,pool.length)){const k=pool.splice(Math.floor(Math.random()*pool.length),1)[0];pick.push(k)}
+  if(kind==='pizza')pick.unshift('sauce');
+  order=pick;plate=[];
+  face(cust,'wait');
+  $('#ask').textContent=`أنا ${cust.n}، عايز ${KINDS[kind].n} فيه:`;
+  $('#wants').innerHTML=order.map(k=>`<span class="want" data-k="${k}">${ic(k,34)}${I[k].n}</span>`).join('');
+  $('.say').className='say';
+  shelf();busy=false;drawPlate();
+  pat=1;startT=Date.now();clearInterval(patT);
+  const total=Math.max(20,40-day*4)*1000;
+  patT=setInterval(()=>{pat=Math.max(0,1-(Date.now()-startT)/total);$('#pat').style.width=pat*100+'%';$('#pat').style.background=pat<.3?'#ff5a5f':pat<.6?'#ffc21a':'';if(pat<=0){clearInterval(patT);leave()}},250);
+}
+
+function leave(){busy=true;face(cust,'sad');say('no',`${cust.n} زهق ومشي. مش مشكلة، الزبون الجاي!`);fx([300,220],'square');drawPlate();setTimeout(nextOne,2200)}
+
+$('#serve').addEventListener('click',()=>{
+  if(busy)return;
+  const a=[...plate].sort().join(),b=[...order].sort().join();
+  if(a===b){
+    clearInterval(patT);busy=true;good++;
+    const tip=pat>.5?3:0,earn=order.length*2+tip;coins+=earn;
+    $('#coins').textContent=coins;const cb=$('#coinsBox');cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump');
+    face(cust,'happy');say('ok',`الله! تسلم إيدك يا شيف. كسبت ${earn} عملة${tip?' منهم 3 بقشيش عشان كنت سريع':''}!`);
+    fx([523,659,784,1046]);drawPlate();setTimeout(nextOne,2200);
+  }else{
+    const miss=order.filter(k=>!plate.includes(k)),extra=plate.filter(k=>!order.includes(k));
+    const dup=plate.filter((k,j)=>plate.indexOf(k)!==j);
+    let m='مش ده اللي طلبته! ';
+    if(miss.length)m+=`ناقص: ${miss.map(k=>I[k].n).join(' و')}. `;
+    if(extra.length)m+=`أنا مطلبتش: ${[...new Set(extra)].map(k=>I[k].n).join(' و')}. `;
+    if(!miss.length&&!extra.length&&dup.length)m+=`حطيت ${I[dup[0]].n} مرتين.`;
+    say('no',m);fx([260,200],'square');face(cust,'sad');setTimeout(()=>!busy&&face(cust,'wait'),1200);
+  }
+});
+
+function nextOne(){
+  served++;servedR();
+  if(served>=perDay)return endDay();
+  newCustomer();
+}
+function endDay(){
+  busy=true;clearInterval(patT);drawPlate();
+  const n=good>=perDay?3:good>=perDay-2?2:1;
+  $('#stars').innerHTML=[0,1,2].map(k=>`<span class="${k<n?'on':''}">★</span>`).join('');
+  $('#ot').textContent=`خلص اليوم ${day}!`;
+  $('#om').textContent=`خدمت ${good} من ${perDay} زباين، ومعاك ${coins} عملة. بكرة الطلبات هتبقى أكبر والزباين أقل صبر شوية!`;
+  $('#ob').textContent='اليوم اللي بعده';
+  $('#over').hidden=false;$('#ob').focus();
+}
+$('#ob').addEventListener('click',()=>{
+  if($('#ob').textContent==='اليوم اللي بعده')day++;
+  $('#day').textContent=`اليوم ${day}`;
+  served=0;good=0;servedR();$('#over').hidden=true;startMusic();newCustomer();
+});
+
+face(PEOPLE[0],'happy');$('#ask').textContent='المطعم لسه مقفول...';shelf();servedR();drawPlate();
+}
+</script>
+</body>
+</html>

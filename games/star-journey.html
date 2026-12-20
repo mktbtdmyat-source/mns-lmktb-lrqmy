@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>رحلة النجوم</title>
+<meta name="claude:search" content="لعبة فضاء عربية للأطفال: صاروخ يتحرك بالإصبع ليجمع النجوم المتوهجة ويتفادى النيازك ليصل إلى الكوكب السحري. مؤثرات بصرية وألعاب نارية وموسيقى وأصوات، فوز بجمع 25 نجمة وخسارة بفقدان القلوب الثلاثة، مع بوابات أسئلة تعليمية للعد والحروف والجمع.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0b0724;--ink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Cairo","Segoe UI",Tahoma,sans-serif;overflow:hidden}
+.wrap{max-width:520px;margin:0 auto;height:100%;padding:10px;display:flex;flex-direction:column;gap:8px}
+.hud{display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:700}
+.bar{height:14px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd43b,#ff8fab,#b197fc);transition:width .3s}
+.stage{position:relative;flex:1;min-height:0;border-radius:26px;overflow:hidden;box-shadow:0 0 30px #7048e8aa}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+.ov{position:absolute;inset:0;background:rgba(11,7,36,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px}
+.ov h2{margin:0;font-size:36px;text-shadow:0 0 18px #ffd43b}
+.ov p{margin:0;font-size:20px;opacity:.9}
+.em{font-size:84px;animation:fl 2s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-14px) rotate(6deg)}}
+button{font:inherit;border:0;cursor:pointer;color:#3b2f5c;background:linear-gradient(#ffe066,#ffa94d);border-radius:26px;padding:16px 38px;font-size:26px;font-weight:800;box-shadow:0 6px 0 #c2751e,0 0 24px #ffd43b88}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 #c2751e}
+.mute{padding:4px 12px;font-size:20px;box-shadow:none;background:rgba(255,255,255,.2);color:#fff}
+.qb{font-size:54px;line-height:1.3;max-width:100%;word-break:break-all;text-shadow:0 0 16px #74c0fc}
+.qo{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.qo button{padding:12px 24px;font-size:34px;min-width:84px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="hud"><span id="sc">⭐ 0/25</span><span id="lv">❤️❤️❤️</span><button class="mute" id="mu">🔊</button></div>
+ <div class="bar"><i id="pg"></i></div>
+ <div class="stage">
+  <canvas id="cv"></canvas>
+  <div class="ov" id="ov"></div>
+ </div>
+</div>
+<script>
+var cv=document.getElementById("cv"),cx=cv.getContext("2d"),ov=document.getElementById("ov"),W,H,D=window.devicePixelRatio||1;
+var AC=null,muted=false,run=false,mode="menu",last=0,t=0;
+var S,bg=[],items=[],parts=[],pops=[],tx=0,shake=0,musicT=null;
+var WIN=25;
+function size(){var r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*D;cv.height=H*D;cx.setTransform(D,0,0,D,0,0)}
+window.addEventListener("resize",size);
+function rnd(a,b){return a+Math.random()*(b-a)}
+/* sound */
+function tone(f,d,ty,v,delay){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+(delay||0);o.type=ty||"sine";o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(v||.1,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}}
+function sStar(){var n=[659,784,988,1319][Math.min(3,S.combo)];tone(n,.18,"triangle",.12);tone(n*1.5,.2,"sine",.06,.07)}
+function sHit(){tone(120,.4,"sawtooth",.16);tone(70,.5,"square",.1,.05)}
+function sHeart(){[523,659,784].forEach(function(f,i){tone(f,.2,"triangle",.1,i*.08)})}
+function sWin(){[523,659,784,1047,1319,1568].forEach(function(f,i){tone(f,.35,"triangle",.12,i*.14)})}
+function sLose(){[400,340,280,200,140].forEach(function(f,i){tone(f,.35,"sawtooth",.1,i*.2)})}
+function sBoom(){tone(200+Math.random()*400,.3,"sawtooth",.05);tone(900+Math.random()*900,.15,"sine",.06,.03)}
+var pent=[523,587,659,784,880,1047,880,784,659,587];
+function music(on){clearInterval(musicT);if(!on)return;var i=0;musicT=setInterval(function(){tone(pent[i%pent.length]/2,.5,"sine",.035);if(i%4==0)tone(pent[(i*3)%pent.length]/4,.9,"triangle",.03);i++},320)}
+document.getElementById("mu").onclick=function(e){muted=!muted;this.textContent=muted?"🔇":"🔊"};
+/* effects */
+function burst(x,y,col,n,sp){for(var i=0;i<n;i++){var a=Math.random()*6.283,v=rnd(.3,1)*sp;parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.5,1.1),m:1.1,c:col,s:rnd(2,5)})}}
+function pop(x,y,txt,col){pops.push({x:x,y:y,t:txt,c:col,l:1})}
+function emoji(e,x,y,s,rot,glow){cx.save();cx.translate(x,y);if(rot)cx.rotate(rot);cx.font=s+"px serif";cx.textAlign="center";cx.textBaseline="middle";if(glow){cx.shadowColor=glow;cx.shadowBlur=22}cx.fillText(e,0,0);cx.restore()}
+/* game */
+function reset(){S={x:W/2,y:H-70,sc:0,lives:3,combo:0,ct:0,inv:0,sp:0,end:0,fw:0};tx=W/2;items=[];parts=[];pops=[];
+ if(!bg.length)for(var i=0;i<90;i++)bg.push({x:Math.random(),y:Math.random(),z:rnd(.3,1.6),p:Math.random()*6});
+ upd()}
+function upd(){document.getElementById("sc").textContent="⭐ "+S.sc+"/"+WIN;document.getElementById("lv").textContent=S.lives>0?Array(S.lives+1).join("❤️"):"💔";document.getElementById("pg").style.width=(S.sc/WIN*100)+"%"}
+function start(){size();reset();mode="play";ov.classList.add("hide");music(true);if(AC&&AC.resume)AC.resume()}
+function menu(){size();reset();mode="menu";music(false);ov.classList.remove("hide");
+ ov.innerHTML='<div class="em">🚀</div><h2>رحلة النجوم</h2><p>حرّك الصاروخ بإصبعك<br>اجمع ٢٥ نجمة ⭐ وروح للكوكب السحري 🪐<br>وخلّي بالك من النيازك ☄️<br>وكل ٥ نجوم بوابة أسئلة 🧠 عدّ وحروف وجمع</p><button id="go">ابدأ الرحلة!</button>';
+ document.getElementById("go").onclick=start}
+function endScreen(ok){mode="over";music(false);ov.classList.remove("hide");
+ ov.innerHTML=ok?'<div class="em">🏆</div><h2>وصلت للكوكب السحري!</h2><p>أنت بطل الفضاء الحقيقي 🌟</p><button id="go">رحلة جديدة 🚀</button>':'<div class="em">😢</div><h2>الصاروخ اتعطّل!</h2><p>ولا يهمك، جرّب تاني وهتوصل 💪</p><button id="go">حاول تاني 🔄</button>';
+ document.getElementById("go").onclick=start}
+function spawn(){var r=Math.random(),sp=130+S.sc*5,x=rnd(30,W-30);
+ if(r<.58)items.push({k:"s",x:x,y:-30,v:sp,r:24,a:0,w:rnd(2,5)});
+ else if(r<.93)items.push({k:"r",x:x,y:-30,v:sp*rnd(.9,1.35),r:26,a:0,w:rnd(-3,3),e:Math.random()<.5?"☄️":"🪨"});
+ else if(S.lives<3)items.push({k:"h",x:x,y:-30,v:sp*.9,r:24,a:0,w:2})}
+var qn=0,LET=[["🐱","ق"],["🐟","س"],["🐘","ف"],["🍎","ت"],["🦁","أ"],["🌙","ق"],["🚗","س"],["🐪","ج"],["🍌","م"],["🐝","ن"],["🌹","و"]],PL=["ق","س","ف","ت","أ","ج","م","ن","و","ب","ر","د"];
+function nums(a){var o=[a];while(o.length<3){var r=Math.max(1,a+Math.floor(Math.random()*7)-3);if(o.indexOf(r)<0)o.push(r)}return o}
+function quiz(){mode="quiz";var ty=qn%3,q,big,ans,opts;qn++;
+ if(ty==0){var n=2+Math.floor(Math.random()*8),e=["🍎","🐟","🎈","🍓","🚗"][Math.floor(Math.random()*5)];q="عدّ معايا! كام واحد؟";big=Array(n+1).join(e);ans=n;opts=nums(n)}
+ else if(ty==1){var w=LET[Math.floor(Math.random()*LET.length)];q="الصورة دي بتبدأ بأنهي حرف؟";big=w[0];ans=w[1];opts=[ans];while(opts.length<3){var c=PL[Math.floor(Math.random()*PL.length)];if(opts.indexOf(c)<0)opts.push(c)}}
+ else{var a=1+Math.floor(Math.random()*5),b=1+Math.floor(Math.random()*5);q="احسب النتيجة!";big=a+" + "+b+" = ؟";ans=a+b;opts=nums(ans)}
+ ov.classList.remove("hide");ov.innerHTML='<h2>🧠 بوابة الذكاء</h2><p>'+q+'</p><div class="qb" dir="ltr">'+big+'</div><div class="qo" id="qo"></div><p id="qm">جاوب صح وخد نجمة هدية ⭐</p>';
+ opts.sort(function(){return Math.random()-.5}).forEach(function(v){var b=document.createElement("button");b.textContent=v;b.onclick=function(){
+  if(v===ans){sHeart();burst(S.x,S.y,"#ffe066",30,260);S.sc++;S.combo=0;items=[];upd();ov.classList.add("hide");pop(S.x,S.y-40,"برافو! +1 ⭐","#8ce99a");
+   if(S.sc>=WIN){mode="win";S.end=0;sWin();music(false)}else mode="play"}
+  else{sBad();document.getElementById("qm").textContent="حاول تاني، إنت تقدر! 🙂"}};document.getElementById("qo").appendChild(b)})}
+var acc=0;
+function step(dt){
+ t+=dt;
+ if(mode=="play"){
+  S.x+=(tx-S.x)*Math.min(1,dt*10);S.sp+=dt;
+  if(S.inv>0)S.inv-=dt;if(S.ct>0){S.ct-=dt;if(S.ct<=0)S.combo=0}
+  acc+=dt;var gap=Math.max(.38,.7-S.sc*.012);if(acc>gap){acc=0;spawn()}
+  /* flame */
+  parts.push({x:S.x+rnd(-6,6),y:S.y+30,vx:rnd(-20,20),vy:rnd(80,160),l:.35,m:.35,c:Math.random()<.5?"#ffd43b":"#ff6b6b",s:rnd(3,7)});
+  items.forEach(function(it){it.y+=it.v*dt;it.a+=it.w*dt;
+   if(it.dead)return;var dx=it.x-S.x,dy=it.y-S.y;
+   if(dx*dx+dy*dy<(it.r+24)*(it.r+24)){
+    if(it.k=="s"){it.dead=1;S.sc++;S.combo++;S.ct=1.5;sStar();burst(it.x,it.y,"#ffe066",16,200);pop(it.x,it.y-20,S.combo>1?"+"+S.combo+" ✨":"+1","#ffe066");upd();if(S.sc>=WIN){mode="win";S.end=0;sWin();music(false)}else if(S.sc%5==0){quiz()}}
+    else if(it.k=="h"){it.dead=1;if(S.lives<3)S.lives++;sHeart();burst(it.x,it.y,"#ff8fab",18,200);pop(it.x,it.y-20,"❤️","#ff8fab");upd()}
+    else if(S.inv<=0){it.dead=1;S.lives--;S.inv=1.5;S.combo=0;shake=.5;sHit();burst(it.x,it.y,"#ff922b",34,320);upd();if(S.lives<=0){mode="lose";S.end=0;sLose();music(false);burst(S.x,S.y,"#ffa94d",70,420)}}}});
+  items=items.filter(function(it){return !it.dead&&it.y<H+50})
+ }
+ if(mode=="win"){S.end+=dt;S.fw-=dt;if(S.fw<=0&&S.end<3.2){S.fw=.22;var fx=rnd(W*.15,W*.85),fy=rnd(H*.15,H*.55),c=["#ffd43b","#ff8fab","#74c0fc","#8ce99a","#b197fc"][Math.floor(Math.random()*5)];burst(fx,fy,c,40,260);sBoom()}
+  S.y+=(80-S.y)*Math.min(1,dt*1.5);S.x+=(W/2-S.x)*Math.min(1,dt*2);if(S.end>3.6)endScreen(true)}
+ if(mode=="lose"){S.end+=dt;if(S.end>1.8)endScreen(false)}
+ parts.forEach(function(p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(mode=="win"?120:0)*dt;p.l-=dt});parts=parts.filter(function(p){return p.l>0});
+ pops.forEach(function(p){p.y-=50*dt;p.l-=dt*1.1});pops=pops.filter(function(p){return p.l>0});
+ if(shake>0)shake-=dt;
+}
+function draw(){
+ var g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#1a0b4d");g.addColorStop(.6,"#3b1a7a");g.addColorStop(1,"#6f2dbd");cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ cx.save();if(shake>0)cx.translate(rnd(-7,7),rnd(-7,7));
+ /* nebula */
+ var n=cx.createRadialGradient(W*.25,H*.3,10,W*.25,H*.3,W*.6);n.addColorStop(0,"rgba(255,105,180,.25)");n.addColorStop(1,"rgba(255,105,180,0)");cx.fillStyle=n;cx.fillRect(0,0,W,H);
+ var n2=cx.createRadialGradient(W*.8,H*.65,10,W*.8,H*.65,W*.55);n2.addColorStop(0,"rgba(80,200,255,.22)");n2.addColorStop(1,"rgba(80,200,255,0)");cx.fillStyle=n2;cx.fillRect(0,0,W,H);
+ /* stars */
+ bg.forEach(function(s){var sp=mode=="play"?1:.25;s.y+=.0006*s.z*sp*(H/400);if(s.y>1)s.y=0;cx.globalAlpha=.4+.6*Math.abs(Math.sin(t*2+s.p));cx.fillStyle="#fff";cx.beginPath();cx.arc(s.x*W,s.y*H,s.z*1.3,0,6.283);cx.fill()});cx.globalAlpha=1;
+ /* planet */
+ var py=mode=="win"?Math.min(H*.2,40+S.end*40):-20+S.sc/WIN*(H*.14);
+ emoji("🪐",W/2,py+30,Math.min(150,80+S.sc*2.5),Math.sin(t)*.1,"#ffd43b");
+ /* items */
+ items.forEach(function(it){if(it.k=="s")emoji("⭐",it.x,it.y,52+Math.sin(t*6+it.a)*5,it.a,"#ffe066");else if(it.k=="h")emoji("💖",it.x,it.y,46+Math.sin(t*6)*4,0,"#ff8fab");else emoji(it.e,it.x,it.y,56,it.a,"#ff922b")});
+ /* particles */
+ cx.globalCompositeOperation="lighter";parts.forEach(function(p){cx.globalAlpha=Math.max(0,p.l/p.m);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.s*(.4+p.l/p.m),0,6.283);cx.fill()});cx.globalCompositeOperation="source-over";cx.globalAlpha=1;
+ /* rocket */
+ if(mode!="lose"&&mode!="menu"||mode=="menu"){var blink=S&&S.inv>0&&Math.floor(t*14)%2==0;if(!blink)emoji("🚀",S.x,S.y+(mode=="win"?0:Math.sin(t*8)*2),60,-.78+(tx-S.x)*.004*(mode=="play"?1:0),"#74c0fc")}
+ /* pops */
+ pops.forEach(function(p){cx.globalAlpha=Math.max(0,p.l);cx.fillStyle=p.c;cx.font="800 26px Cairo,sans-serif";cx.textAlign="center";cx.fillText(p.t,p.x,p.y)});cx.globalAlpha=1;
+ cx.restore();
+}
+function loop(ts){var dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(S){step(dt);draw()}requestAnimationFrame(loop)}
+function pt(e){var r=cv.getBoundingClientRect();tx=Math.max(24,Math.min(W-24,e.clientX-r.left))}
+cv.addEventListener("pointermove",pt);cv.addEventListener("pointerdown",pt);
+size();menu();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

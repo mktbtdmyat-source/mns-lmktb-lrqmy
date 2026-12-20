@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ألعاب النجوم الصغيرة</title>
+<meta name="claude:search" content="لعبة ويب عربية للأطفال من 4 إلى 8 سنين فيها ثلاث ألعاب صغيرة: لعبة الذاكرة بالكروت، لعبة العد واختيار الرقم، ولعبة اختيار التصرف الصحيح عن التسامح والمشاركة. ألوان مبهجة وأزرار كبيرة ونجوم تشجيعية.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff7e0;--card:#fff;--ink:#3b2f5c;--a:#ff8fab;--b:#74c0fc;--c:#8ce99a;--d:#ffd43b;--back:#b197fc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241c3a;--card:#352a56;--ink:#fff3d6}}
+:root[data-theme="dark"]{--bg:#241c3a;--card:#352a56;--ink:#fff3d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo","Segoe UI",Tahoma,sans-serif;text-align:center;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:14px}
+h1{margin:6px 0;font-size:28px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:700}
+button{font:inherit;color:#3b2f5c;border:0;border-radius:22px;cursor:pointer}
+.menu button{display:block;width:100%;margin:14px 0;padding:22px;font-size:26px;font-weight:700;box-shadow:0 5px 0 rgba(0,0,0,.15)}
+.m1{background:var(--a)}.m2{background:var(--b)}.m3{background:var(--c)}
+.home{background:var(--d);padding:8px 16px;font-size:18px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.card{aspect-ratio:1;font-size:40px;background:var(--back);box-shadow:0 4px 0 rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
+.card.up{background:var(--card);color:var(--ink)}.card.done{background:var(--c)}
+.big{font-size:70px;line-height:1.3;word-break:break-all;margin:14px 0;background:var(--card);border-radius:24px;padding:10px}
+.opts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.opts button{flex:1;min-width:90px;padding:18px 10px;font-size:34px;font-weight:700;background:var(--d);box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.opts.t button{font-size:24px;flex-basis:100%;background:var(--b)}
+.msg{min-height:44px;font-size:26px;font-weight:700;margin-top:14px}
+.q{font-size:24px;font-weight:700;background:var(--card);border-radius:24px;padding:16px;margin-top:14px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><span id="stars">⭐ 0</span><button class="home hide" id="home">🏠 الرئيسية</button></div>
+ <h1 id="title">ألعاب النجوم الصغيرة</h1>
+ <div id="menu" class="menu">
+  <button class="m1" data-g="memory">🃏 لعبة الذاكرة</button>
+  <button class="m2" data-g="count">🔢 عدّ وجاوب</button>
+  <button class="m3" data-g="kind">💛 اختار التصرف الحلو</button>
+ </div>
+ <div id="game"></div>
+ <div class="msg" id="msg"></div>
+</div>
+<script>
+var stars=0,$=function(i){return document.getElementById(i)};
+var G=$("game"),M=$("msg");
+var cheer=["برافو! 🎉","شاطر جدًا! 🌟","ممتاز! 👏","أحسنت! 💪"];
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){return a.slice().sort(function(){return Math.random()-.5})}
+function win(){stars++;$("stars").textContent="⭐ "+stars;M.textContent=rnd(cheer);beep(660)}
+function beep(f){try{var c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.15)}catch(e){}}
+function show(name,title){$("menu").classList.toggle("hide",!!name);$("home").classList.toggle("hide",!name);$("title").textContent=title||"ألعاب النجوم الصغيرة";G.innerHTML="";M.textContent=""}
+$("home").onclick=function(){show()};
+document.querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){var g=b.dataset.g;
+ if(g=="memory")memory();if(g=="count")count();if(g=="kind")kind()}});
+
+function memory(){
+ show("m","🃏 لعبة الذاكرة");
+ var e=shuffle(["🐱","🐶","🐰","🦁","🐸","🐘","🐼","🐵"]).slice(0,6),cards=shuffle(e.concat(e)),open=[],lock=false,found=0;
+ var grid=document.createElement("div");grid.className="grid";G.appendChild(grid);
+ cards.forEach(function(x){var b=document.createElement("button");b.className="card";b.textContent="❓";
+  b.onclick=function(){if(lock||b.classList.contains("up")||b.classList.contains("done"))return;
+   b.classList.add("up");b.textContent=x;open.push(b);beep(440);
+   if(open.length==2){lock=true;var a=open[0],c=open[1];
+    if(a.textContent==c.textContent){setTimeout(function(){a.className=c.className="card done";open=[];lock=false;found++;win();
+      if(found==6){M.textContent="كسبت اللعبة! 🏆";setTimeout(memory,2200)}},400)}
+    else setTimeout(function(){[a,c].forEach(function(k){k.className="card";k.textContent="❓"});open=[];lock=false},800)}};
+  grid.appendChild(b)})
+}
+
+function count(){
+ show("c","🔢 عدّ وجاوب");M.textContent="";
+ var n=1+Math.floor(Math.random()*9),em=rnd(["🍎","⭐","🐟","🎈","🍓","🚗"]),opts=[n];
+ while(opts.length<3){var r=1+Math.floor(Math.random()*9);if(opts.indexOf(r)<0)opts.push(r)}
+ G.innerHTML='<div class="q">كام واحد؟</div><div class="big">'+Array(n+1).join(em+" ")+'</div><div class="opts" id="o"></div>';
+ shuffle(opts).forEach(function(v){var b=document.createElement("button");b.textContent=v;
+  b.onclick=function(){if(v==n){win();setTimeout(count,1200)}else{M.textContent="حاول تاني 🙂";beep(220)}};$("o").appendChild(b)})
+}
+
+var S=[
+ ["صاحبك مش معاه لعبة. تعمل إيه؟",["بدّيله يلعب بلعبتي 🧸","أخبّي لعبتي 🙈"],0],
+ ["زميلك وقع على الأرض. تعمل إيه؟",["أضحك عليه 😆","أساعده يقف 🤝"],1],
+ ["صاحبك زعّلك بس بيقول آسف. تعمل إيه؟",["أسامحه 🤗","مش هكلمه تاني 😠"],0],
+ ["معاك حلوى وأخوك مفيش معاه. تعمل إيه؟",["أقسمها معاه 🍬","آكلها كلها 😋"],0],
+ ["طفل جديد في الفصل ومحدش بيلعب معاه. تعمل إيه؟",["أقوله تعالى العب معانا 👋","أسيبه لوحده 😔"],0]
+],si=0;
+function kind(){
+ show("k","💛 اختار التصرف الحلو");var s=S[si%S.length];si++;
+ var order=shuffle([0,1]);
+ G.innerHTML='<div class="q">'+s[0]+'</div><div class="opts t" id="o" style="margin-top:16px"></div>';
+ order.forEach(function(i){var b=document.createElement("button");b.textContent=s[1][i];
+  b.onclick=function(){if(i==s[2]){win();setTimeout(kind,1500)}else{M.textContent="فكّر تاني 🤔";beep(220)}};$("o").appendChild(b)})
+}
+</script>
+</body>
+</html>

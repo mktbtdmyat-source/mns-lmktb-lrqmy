@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>رتّب الكتب على الرف</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17352b;--soft:#3f5f52;--accent:#0f7a55;--deep:#0a5c40;--chip:#dff2e6;--line:rgba(255,255,255,.85);--bad:#a05a52}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Tajawal",system-ui,sans-serif;color:var(--ink);min-height:100svh;background:linear-gradient(165deg,#f2faf4,#dff2e5 48%,#cdeeda);-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:22px 18px 40px}
+h1{margin:0 0 6px;font-size:clamp(1.5rem,4.5vw,2rem);font-weight:800}
+.lede{margin:0 0 18px;color:var(--soft);line-height:1.9}
+.glass{background:linear-gradient(135deg,rgba(246,253,248,.78),rgba(226,246,233,.45));border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 34px rgba(10,92,64,.12),inset 0 1px 0 rgba(255,255,255,.8)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid var(--line);font-weight:700;font-size:.9rem}
+.pill b{color:var(--deep)}
+.hearts{display:inline-flex;gap:3px;margin-inline-start:auto}
+.hearts svg{width:20px;height:20px;color:#c05a4e;fill:currentColor}
+.hearts svg.off{color:#b9cec2;fill:none}
+.timerbar{height:10px;border-radius:99px;background:rgba(15,122,85,.18);overflow:hidden;margin-bottom:18px}
+.timerbar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.timerbar.low i{background:#c05a4e}
+.stage{padding:26px 22px;text-align:center}
+.book{margin:4px auto 6px;width:min(230px,70vw);aspect-ratio:3/3.7;border-radius:8px 16px 16px 8px;background:linear-gradient(150deg,#12805a,#0a5c40);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px 18px;box-shadow:inset -10px 0 0 rgba(0,0,0,.18),0 14px 30px rgba(10,92,64,.25)}
+.book svg{width:34px;height:34px;opacity:.9}
+.book .t{font-size:1.25rem;font-weight:800;line-height:1.7}
+.book .n{font-size:.8rem;opacity:.85;font-weight:700}
+.ask{font-weight:800;margin:16px 0 4px}
+.feedback{min-height:32px;font-weight:800;line-height:1.8;margin:6px 0 2px}
+.feedback.good{color:var(--deep)} .feedback.bad{color:var(--bad)}
+.shelves{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.shelf{font-family:inherit;cursor:pointer;text-align:start;padding:16px 18px 13px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.5);color:var(--ink);transition:border-color .15s,background .15s}
+.shelf:hover:not(:disabled){border-color:var(--accent);background:rgba(255,255,255,.75)}
+.shelf .spines{display:flex;gap:4px;align-items:flex-end;height:30px;margin-bottom:7px}
+.shelf .spines i{display:block;width:9px;border-radius:3px 3px 0 0;background:var(--accent)}
+.shelf .spines i:nth-child(1){height:26px;opacity:.55}.shelf .spines i:nth-child(2){height:30px}.shelf .spines i:nth-child(3){height:22px;opacity:.7}.shelf .spines i:nth-child(4){height:28px;opacity:.45}
+.shelf .board{height:6px;border-radius:3px;background:#9a7a55;margin-bottom:10px}
+.shelf .name{font-weight:800;font-size:1.02rem}
+.shelf.right{background:#d3efdd;border-color:var(--accent)}
+.shelf.wrong{background:#f0dedb;border-color:var(--bad)}
+.shelf:disabled{cursor:default}
+.btn{font-family:inherit;font-weight:800;font-size:1rem;cursor:pointer;border:0;border-radius:13px;padding:14px 26px;min-height:54px;background:linear-gradient(145deg,#128a5e,#0a6b48);color:#fff;box-shadow:0 6px 18px rgba(15,122,85,.3)}
+.btn:hover{background:var(--deep)}
+.panel{padding:34px 26px;text-align:center}
+.panel h2{margin:0 0 10px;font-size:1.55rem;font-weight:800}
+.panel p{color:var(--soft);line-height:2;margin:0 auto 20px;max-width:480px}
+.rules{text-align:start;max-width:440px;margin:0 auto 24px;line-height:2;color:var(--soft);padding-inline-start:20px}
+.big-score{font-size:2.4rem;font-weight:800;color:var(--deep);line-height:1.2}
+:focus-visible{outline:3px solid rgba(15,122,85,.55);outline-offset:2px}
+@media(max-width:520px){.shelves{grid-template-columns:1fr 1fr;gap:9px}.shelf{padding:12px 13px 10px}.shelf .name{font-size:.92rem}.stage{padding:20px 14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>رتّب الكتب على الرف</h1>
+  <p class="lede">كتب حقيقية من كتالوج مكتبة مصر العامة بدمياط الجديدة — حط كل كتاب على رفّ تصنيفه الصحيح قبل ما الوقت يخلص.</p>
+  <div id="app"></div>
+</main>
+<script>
+"use strict";
+/* عناوين وتصنيفات وأرقام حقيقية من ملف كتب المكتبة (٧٤٢ كتابًا) */
+var BOOKS = [
+  ["ميكي Mix","أطفال",689],["أميرات ديزني","أطفال",67],["بكار","أطفال",330],["القطة الشقية","أطفال",252],["وقت النوم","أطفال",723],["موسوعتي الصغيرة","أطفال",671],
+  ["منزل التعويذة","قصص وروايات",665],["فتاة الياقة الزرقاء","قصص وروايات",530],["صندوق نهاية العالم","قصص وروايات",495],["الساحرة","قصص وروايات",204],["أسطورة النداهة","قصص وروايات",42],["الدكتور جيكل والسيد هايد","قصص وروايات",189],
+  ["نوح عليه السلام","ديني",708],["المسجد الأقصي","ديني",279],["أسرار الكون في القرآن","ديني",38],["اعرف نبيك","ديني",108],["حاج في مكة","ديني",379],["إبراهيم عليه السلام","ديني",89],
+  ["كيف تكون واثقا","تنمية ذاتية",582],["99 نصيحة","تنمية ذاتية",2],["تعلم أن تقول لا","تنمية ذاتية",359],["صناعة التركيز","تنمية ذاتية",493],["الشفرات الست للنجاح","تنمية ذاتية",219],["فن التفكير","تنمية ذاتية",536],
+  ["الحروب الصليبية","تاريخي",173],["توت عنخ آمون","تاريخي",363],["الإسكندر الأكبر","تاريخي",122],["حدائق بابل المعلقة","تاريخي",387],["يوم تأميم القناة","تاريخي",736],["الهكسوس","تاريخي",302],
+  ["تعلم البرمجة","تقني / حاسب آلي",360],["البريد الإلكتروني","تقني / حاسب آلي",141],["الخوارزميات","تقني / حاسب آلي",186],["الكاميرات الرقمية","تقني / حاسب آلي",255],["أساسيات الكهرباء","تقني / حاسب آلي",36],["التجارة الإلكترونية","تقني / حاسب آلي",149],
+  ["التغذية الصحية","طبي / صحي",150],["جسم الإنسان","طبي / صحي",375],["الڤيتامينات","طبي / صحي",249],["الكربوهيدرات","طبي / صحي",257],["اللحوم البيضاء","طبي / صحي",262],["الألبان ومنتجاتها","طبي / صحي",118]
+];
+var CATS = ["أطفال","قصص وروايات","ديني","تنمية ذاتية","تاريخي","تقني / حاسب آلي","طبي / صحي"];
+var GOAL = 18;              /* كتابًا في الجولة الكاملة */
+var LEVEL_TIME = [12, 9, 6];/* ثوانٍ لكل كتاب حسب المستوى */
+var app = document.getElementById("app");
+var S = null, tick = null;
+
+function ar(n){ return String(n).replace(/\d/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+function shuffle(a){ a = a.slice(); for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+var HEART = '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7z"/></svg>';
+var BOOK_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></svg>';
+
+function level(){ return Math.min(3, Math.floor(S.done / 6) + 1); }
+
+function startScreen(){
+  clearInterval(tick);
+  app.innerHTML =
+    '<section class="panel glass"><h2>أمين المكتبة محتاج مساعدتك</h2>' +
+    '<p>وصلت عربية كتب راجعة من الإعارة، وكل كتاب لازم يرجع رفّه. الكتب والتصنيفات كلها حقيقية من كتالوج المكتبة.</p>' +
+    '<ul class="rules">' +
+    '<li>رتّب ' + ar(GOAL) + ' كتابًا في ' + ar(3) + ' مستويات، وكل مستوى أسرع من اللي قبله.</li>' +
+    '<li>الكتاب الصحيح بـ' + ar(100) + ' نقطة، وكل ثانية فاضلة تزود نقاطك.</li>' +
+    '<li>معاك ' + ar(3) + ' قلوب — الغلطة أو انتهاء الوقت بينقّص قلب.</li></ul>' +
+    '<button type="button" class="btn" id="go">ابدأ الترتيب</button></section>';
+  document.getElementById("go").addEventListener("click", newGame);
+}
+
+function newGame(){
+  S = { deck: shuffle(BOOKS).slice(0, GOAL), i: 0, done: 0, right: 0, score: 0, hearts: 3, locked: false, left: 0, total: 0 };
+  showBook();
+}
+
+function hud(){
+  var h = "";
+  for(var k = 0; k < 3; k++) h += HEART.replace("<svg", '<svg class="' + (k < S.hearts ? "" : "off") + '"');
+  return '<div class="hud">' +
+    '<span class="pill">المستوى <b>' + ar(level()) + '</b> من ' + ar(3) + '</span>' +
+    '<span class="pill">الكتاب <b>' + ar(Math.min(S.i + 1, GOAL)) + '</b> من ' + ar(GOAL) + '</span>' +
+    '<span class="pill">النقاط <b id="score">' + ar(S.score) + '</b></span>' +
+    '<span class="hearts" aria-label="القلوب الباقية ' + ar(S.hearts) + '">' + h + '</span></div>';
+}
+
+function showBook(){
+  clearInterval(tick);
+  if(S.hearts <= 0) return endGame(false);
+  if(S.i >= GOAL) return endGame(true);
+  S.locked = false;
+  var book = S.deck[S.i];
+  S.total = LEVEL_TIME[level() - 1];
+  S.left = S.total;
+  var opts = shuffle([book[1]].concat(shuffle(CATS.filter(function(c){ return c !== book[1]; })).slice(0, 3)));
+  app.innerHTML = hud() +
+    '<div class="timerbar" id="bar" role="timer" aria-label="الوقت الباقي"><i style="width:100%"></i></div>' +
+    '<section class="stage glass">' +
+    '<div class="book">' + BOOK_IC + '<span class="t">' + esc(book[0]) + '</span><span class="n">رقم الكتاب في الكتالوج: ' + ar(book[2]) + '</span></div>' +
+    '<p class="ask">الكتاب ده يروح أنهي رف؟</p>' +
+    '<p class="feedback" id="fb" aria-live="polite"></p>' +
+    '<div class="shelves">' + opts.map(function(c){
+      return '<button type="button" class="shelf" data-cat="' + esc(c) + '"><span class="spines" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="board" aria-hidden="true" style="display:block"></span><span class="name">رف ' + esc(c) + '</span></button>';
+    }).join("") + '</div></section>';
+  app.querySelectorAll(".shelf").forEach(function(b){
+    b.addEventListener("click", function(){ answer(b.getAttribute("data-cat"), b); });
+  });
+  var bar = document.getElementById("bar"), fill = bar.querySelector("i");
+  var t0 = Date.now();
+  tick = setInterval(function(){
+    S.left = Math.max(0, S.total - (Date.now() - t0) / 1000);
+    fill.style.width = (S.left / S.total * 100) + "%";
+    bar.classList.toggle("low", S.left <= 3);
+    if(S.left <= 0){ clearInterval(tick); answer(null, null); }
+  }, 80);
+}
+
+function answer(cat, btn){
+  if(S.locked) return;
+  S.locked = true;
+  clearInterval(tick);
+  var book = S.deck[S.i], fb = document.getElementById("fb");
+  var ok = cat === book[1];
+  app.querySelectorAll(".shelf").forEach(function(b){
+    b.disabled = true;
+    if(b.getAttribute("data-cat") === book[1]) b.classList.add("right");
+  });
+  if(ok){
+    var gain = 100 + Math.round(S.left) * 10;
+    S.score += gain; S.right++;
+    fb.className = "feedback good";
+    fb.textContent = "صح! «" + book[0] + "» من رف " + book[1] + " — +" + ar(gain) + " نقطة";
+    document.getElementById("score").textContent = ar(S.score);
+  } else {
+    S.hearts--;
+    if(btn) btn.classList.add("wrong");
+    fb.className = "feedback bad";
+    fb.textContent = (cat === null ? "خلص الوقت! " : "مش ده الرف. ") + "«" + book[0] + "» مكانه رف " + book[1] + ".";
+  }
+  S.i++; S.done++;
+  setTimeout(showBook, ok ? 950 : 1700);
+}
+
+function endGame(won){
+  clearInterval(tick);
+  app.innerHTML =
+    '<section class="panel glass"><h2>' + (won ? "الرفوف كلها اترتبت!" : "العربية لسه مليانة…") + '</h2>' +
+    '<p>' + (won
+      ? "خلصت المستويات التلاتة ورجّعت كل كتاب مكانه. أمين المكتبة بيقولك: شغل نضيف يا بطل."
+      : "خلصت القلوب قبل ما العربية تفضى، بس كل كتاب رتّبته صح اتعلمت مكانه. جرّب تاني وهتوصل.") + '</p>' +
+    '<div class="big-score">' + ar(S.score) + '</div><p>نقطة — رتّبت صح ' + ar(S.right) + ' من ' + ar(S.done) + ' كتابًا لعبتهم</p>' +
+    '<button type="button" class="btn" id="again">العب من الأول</button></section>';
+  document.getElementById("again").addEventListener("click", newGame);
+}
+
+startScreen();
+</script>
+</body>
+</html>

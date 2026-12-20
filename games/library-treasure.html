@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رحلة في المكتبة</title>
+<meta name="claude:search" content="لعبة أطفال بالعربي اسمها رحلة في المكتبة: الطفل يقرأ لغز من أمينة المكتبة ويضغط على المكان الصح في خريطة مكتبة مرسومة. كل إجابة صح تديله حرف، ولما يجمع حروف كلمة مكتبة يفتح صندوق الكنز وياخد شهادة. لعبة ألغاز وبحث عن الكنز بألوان مبهجة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1f3c88,#0f1d45);--card:light-dark(#fff,#18244d);--ink:light-dark(#14203f,#eef2ff);--soft:light-dark(#5a6488,#aab4d8);--sun:#ffd23f;--coral:#ff5a5f;--ok:#1fae6b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Baloo Bhaijaan 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:6px 22px;font-weight:700}
+button:focus-visible,.st:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{max-width:1240px;margin:0 auto;padding:18px 16px 8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;color:#fff}
+h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:800}
+h1 span{color:var(--sun)}
+.slots{display:flex;gap:8px;direction:rtl}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lvl{background:var(--coral);color:#fff;border-radius:99px;padding:4px 16px;font-weight:800;font-size:18px}
+.mus{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.16);color:#fff;font-size:16px;border:2px solid rgba(255,255,255,.4);min-height:44px;padding:4px 14px}
+.mus[aria-pressed=false]{opacity:.6}
+.mus[aria-pressed=false] svg{opacity:.5}
+.slot{width:50px;height:58px;border-radius:12px;background:rgba(255,255,255,.14);border:3px dashed rgba(255,255,255,.45);display:grid;place-items:center;font-size:32px;font-weight:800;color:var(--bg)}
+.slot.got{background:var(--sun);border:3px solid #fff;animation:pop .45s}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+</style>
+<header>
+  <h1>رحلة في <span>المكتبة</span></h1>
+  <div class="tools">
+    <span class="lvl" id="lvl">المرحلة 1</span>
+    <button class="mus" id="mus" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 15V4l10-2v11" stroke="currentColor" stroke-width="2.4" fill="none"/><circle cx="5" cy="15" r="3" fill="currentColor"/><circle cx="15" cy="13" r="3" fill="currentColor"/></svg><span id="musT">الموسيقى شغّالة</span></button>
+  </div>
+  <div class="slots" id="slots" aria-label="الحروف اللي جمعتها"></div>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:8px 16px 28px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
+.map{background:#2a4aa0;border-radius:22px;padding:8px;box-shadow:0 10px 0 rgba(0,0,0,.18)}
+.map svg{display:block;width:100%;height:auto;border-radius:16px}
+.st{cursor:pointer;outline:none}
+.st .hit{fill:transparent}
+.st:hover .art,.st:focus-visible .art{filter:brightness(1.12)}
+.st.done .tick{display:block}
+.tick{display:none}
+.st.hint .glow{animation:glow 1s ease-in-out infinite}
+.glow{fill:none;stroke:var(--sun);stroke-width:0;opacity:0}
+@keyframes glow{50%{stroke-width:10;opacity:.95}}
+.st.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#chest{opacity:0;transition:opacity .6s}
+#chest.show{opacity:1}
+#map.nosign .st .sign{display:none}
+.sign rect{fill:#fff8e0;stroke:#6b3d1f;stroke-width:2}
+.sign text{font:700 17px "Baloo Bhaijaan 2",sans-serif;fill:#3b2414;text-anchor:middle}
+.side{background:var(--card);border-radius:22px;padding:20px;box-shadow:0 10px 0 rgba(0,0,0,.18)}
+.who{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.who svg{flex:none}
+.who b{font-size:20px;display:block;line-height:1.2}
+.who small{color:var(--soft);font-size:14px}
+.step{display:inline-block;background:var(--sun);color:#3b2414;border-radius:99px;padding:0 12px;font-size:14px;font-weight:700}
+.bubble{background:light-dark(#eef3ff,#22305e);border-radius:18px;padding:14px 16px;font-size:clamp(18px,2.2vw,21px);font-weight:500;margin:10px 0 14px;position:relative;min-height:110px}
+.fb{min-height:52px;font-weight:700;font-size:17px;border-radius:14px;padding:10px 14px;margin-bottom:12px;display:none}
+.fb.ok{display:block;background:light-dark(#dff7ea,#123b2a);color:light-dark(#0d6b40,#8ff0bf)}
+.fb.no{display:block;background:light-dark(#ffe6e6,#4a1a20);color:light-dark(#b3262b,#ffb3b5)}
+.go{background:var(--coral);color:#fff;width:100%;font-size:19px;box-shadow:0 5px 0 #c63c41}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #c63c41}
+.go[hidden]{display:none}
+.note{color:var(--soft);font-size:13px;margin:12px 0 0}
+</style>
+<main>
+  <div class="map">
+    <svg id="map" viewBox="0 0 800 500" role="img" aria-label="خريطة المكتبة">
+      <!-- wall & floor -->
+      <rect width="800" height="500" fill="#ffe9a8"/>
+      <rect y="0" width="800" height="70" fill="#ffd76a"/>
+      <rect y="370" width="800" height="130" fill="#c98a52"/>
+      <g stroke="#b5763f" stroke-width="3">
+        <line x1="0" y1="410" x2="800" y2="410"/><line x1="0" y1="455" x2="800" y2="455"/>
+        <line x1="120" y1="370" x2="120" y2="410"/><line x1="320" y1="370" x2="320" y2="410"/><line x1="540" y1="370" x2="540" y2="410"/>
+        <line x1="220" y1="410" x2="220" y2="455"/><line x1="440" y1="410" x2="440" y2="455"/><line x1="680" y1="410" x2="680" y2="455"/>
+      </g>
+      <!-- window -->
+      <rect x="330" y="40" width="140" height="120" rx="60" fill="#8fd3ff" stroke="#6b3d1f" stroke-width="8"/>
+      <circle cx="420" cy="85" r="20" fill="#ffd23f"/>
+      <line x1="400" y1="40" x2="400" y2="160" stroke="#6b3d1f" stroke-width="5"/>
+      <line x1="330" y1="105" x2="470" y2="105" stroke="#6b3d1f" stroke-width="5"/>
+      <g class="sign" transform="translate(400,190)"><rect x="-70" y="-18" width="140" height="34" rx="8"/><text y="7">مكتبة الأطفال</text></g>
+
+      <!-- STORY SHELF -->
+      <g class="st" data-id="stories" tabindex="0" role="button" aria-label="رف القصص">
+        <rect class="glow" x="24" y="96" width="162" height="282" rx="12"/>
+        <g class="art">
+          <rect x="30" y="100" width="150" height="270" rx="6" fill="#8a4b2a"/>
+          <rect x="40" y="112" width="130" height="246" fill="#5e2f17"/>
+          <g id="storyBooks"></g>
+          <rect x="40" y="186" width="130" height="8" fill="#8a4b2a"/><rect x="40" y="268" width="130" height="8" fill="#8a4b2a"/>
+        </g>
+        <g class="sign" transform="translate(105,90)"><rect x="-48" y="-18" width="96" height="32" rx="8"/><text y="6">القصص</text></g>
+        <g class="tick" transform="translate(170,110)"><circle r="18" fill="#1fae6b" stroke="#fff" stroke-width="3"/><path d="M-8 0l5 6 11-12" stroke="#fff" stroke-width="4" fill="none"/></g>
+        <rect class="hit" x="24" y="70" width="162" height="310"/>
+      </g>
+
+      <!-- GLOBE -->
+      <g class="st" data-id="globe" tabindex="0" role="button" aria-label="الكرة الأرضية">
+        <circle class="glow" cx="255" cy="262" r="62"/>
+        <g class="art">
+          <rect x="215" y="320" width="80" height="16" rx="4" fill="#8a4b2a"/>
+          <rect x="225" y="336" width="10" height="40" fill="#8a4b2a"/><rect x="275" y="336" width="10" height="40" fill="#8a4b2a"/>
+          <rect x="250" y="295" width="10" height="26" fill="#6b3d1f"/>
+          <circle cx="255" cy="258" r="42" fill="#3aa8f0"/>
+          <path d="M228 240c10-8 22-4 26 4s-6 14 2 22-6 18-16 14-14-14-18-22 0-14 6-18z" fill="#4fc36b"/>
+          <path d="M268 230c10 0 20 10 18 22s-10 8-14 2-12-20-4-24z" fill="#4fc36b"/>
+          <path d="M210 258a45 45 0 0 1 90 0" fill="none" stroke="#c9a24a" stroke-width="5"/>
+        </g>
+        <g class="sign" transform="translate(255,200)"><rect x="-60" y="-18" width="120" height="32" rx="8"/><text y="6">كرة أرضية</text></g>
+        <g class="tick" transform="translate(295,230)"><circle r="18" fill="#1fae6b" stroke="#fff" stroke-width="3"/><path d="M-8 0l5 6 11-12" stroke="#fff" stroke-width="4" fill="none"/></g>
+        <rect class="hit" x="195" y="180" width="120" height="200"/>
+      </g>
+
+      <!-- TELESCOPE / SCIENCE -->
+      <g class="st" data-id="science" tabindex="0" role="button" aria-label="ركن العلوم">
+        <rect class="glow" x="495" y="200" width="120" height="175" rx="14"/>
+        <g class="art">
+          <line x1="555" y1="300" x2="520" y2="370" stroke="#444" stroke-width="6"/>
+          <line x1="555" y1="300" x2="590" y2="370" stroke="#444" stroke-width="6"/>
+          <line x1="555" y1="300" x2="555" y2="370" stroke="#444" stroke-width="6"/>
+          <g transform="rotate(-30 555 290)"><rect x="505" y="276" width="110" height="28" rx="10" fill="#7d4dd8"/><rect x="600" y="270" width="22" height="40" rx="6" fill="#5a2fb0"/></g>
+          <circle cx="520" cy="232" r="9" fill="#ff5a5f"/><circle cx="600" cy="225" r="6" fill="#ffd23f"/>
+          <path d="M588 250l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#ffd23f"/>
+        </g>
+        <g class="sign" transform="translate(555,395)"><rect x="-44" y="-18" width="88" height="32" rx="8"/><text y="6">العلوم</text></g>
+        <g class="tick" transform="translate(605,300)"><circle r="18" fill="#1fae6b" stroke="#fff" stroke-width="3"/><path d="M-8 0l5 6 11-12" stroke="#fff" stroke-width="4" fill="none"/></g>
+        <rect class="hit" x="495" y="200" width="125" height="215"/>
+      </g>
+
+      <!-- OLD SHELF (treasure) -->
+      <g class="st" data-id="old" tabindex="0" role="button" aria-label="رف الكتب القديمة">
+        <rect class="glow" x="634" y="96" width="152" height="282" rx="12"/>
+        <g class="art">
+          <rect x="640" y="100" width="140" height="270" rx="6" fill="#5e3a1f"/>
+          <rect x="650" y="112" width="120" height="246" fill="#3a2212"/>
+          <g id="oldBooks"></g>
+          <rect x="650" y="186" width="120" height="8" fill="#5e3a1f"/><rect x="650" y="268" width="120" height="8" fill="#5e3a1f"/>
+          <path d="M650 112l30 0-30 22z" fill="#ddd" opacity=".5"/>
+          <g id="chest">
+            <rect x="672" y="300" width="76" height="52" rx="6" fill="#c9772c" stroke="#6b3d1f" stroke-width="4"/>
+            <path d="M672 312q38-30 76 0" fill="#e08a3a" stroke="#6b3d1f" stroke-width="4"/>
+            <rect x="702" y="314" width="16" height="18" rx="3" fill="#ffd23f" stroke="#6b3d1f" stroke-width="3"/>
+          </g>
+        </g>
+        <g class="sign" transform="translate(710,90)"><rect x="-64" y="-18" width="128" height="32" rx="8"/><text y="6">كتب قديمة</text></g>
+        <g class="tick" transform="translate(650,110)"><circle r="18" fill="#1fae6b" stroke="#fff" stroke-width="3"/><path d="M-8 0l5 6 11-12" stroke="#fff" stroke-width="4" fill="none"/></g>
+        <rect class="hit" x="634" y="70" width="152" height="310"/>
+      </g>
+
+      <!-- LIBRARIAN DESK (not a target) -->
+      <g>
+        <circle cx="400" cy="300" r="24" fill="#8b5a3c"/>
+        <path d="M374 296q26-40 52 0q-4-30-26-30t-26 30z" fill="#2b1a3a"/>
+        <path d="M372 296q-4 40 28 46q32-6 28-46" fill="#2b1a3a" opacity=".0"/>
+        <rect x="372" y="322" width="56" height="40" rx="14" fill="#ff5a5f"/>
+        <rect x="330" y="350" width="140" height="60" rx="8" fill="#8a4b2a"/>
+        <rect x="330" y="350" width="140" height="12" fill="#a8623a"/>
+        <rect x="440" y="330" width="22" height="22" rx="3" fill="#1fae6b"/>
+        <g class="sign" transform="translate(400,388)"><rect x="-62" y="-16" width="124" height="30" rx="8"/><text y="6">أمينة المكتبة</text></g>
+      </g>
+
+      <!-- READING CORNER -->
+      <g class="st" data-id="reading" tabindex="0" role="button" aria-label="ركن القراءة">
+        <ellipse class="glow" cx="140" cy="450" rx="120" ry="44"/>
+        <g class="art">
+          <ellipse cx="140" cy="450" rx="115" ry="38" fill="#ff5a5f"/>
+          <ellipse cx="140" cy="450" rx="88" ry="26" fill="#ffd23f"/>
+          <ellipse cx="140" cy="450" rx="56" ry="15" fill="#3aa8f0"/>
+          <rect x="60" y="415" width="56" height="38" rx="16" fill="#7d4dd8"/>
+          <rect x="168" y="420" width="52" height="34" rx="16" fill="#1fae6b"/>
+          <path d="M126 440l14-8 14 8-14 6z" fill="#fff" stroke="#14203f" stroke-width="2"/>
+        </g>
+        <g class="sign" transform="translate(140,396)"><rect x="-62" y="-16" width="124" height="30" rx="8"/><text y="6">ركن القراءة</text></g>
+        <g class="tick" transform="translate(240,430)"><circle r="18" fill="#1fae6b" stroke="#fff" stroke-width="3"/><path d="M-8 0l5 6 11-12" stroke="#fff" stroke-width="4" fill="none"/></g>
+        <rect class="hit" x="20" y="378" width="240" height="118"/>
+      </g>
+
+      <!-- COMPUTER -->
+      <g class="st" data-id="computer" tabindex="0" role="button" aria-label="كمبيوتر الفهرس">
+        <rect class="glow" x="540" y="410" width="200" height="86" rx="12"/>
+        <g class="art">
+          <rect x="560" y="462" width="160" height="14" rx="4" fill="#8a4b2a"/>
+          <rect x="575" y="476" width="10" height="20" fill="#8a4b2a"/><rect x="695" y="476" width="10" height="20" fill="#8a4b2a"/>
+          <rect x="600" y="414" width="76" height="46" rx="6" fill="#14203f"/>
+          <rect x="606" y="420" width="64" height="34" rx="3" fill="#8fd3ff"/>
+          <rect x="612" y="426" width="40" height="5" fill="#fff"/><rect x="612" y="436" width="28" height="5" fill="#fff"/>
+          <rect x="682" y="448" width="30" height="12" rx="3" fill="#ccc"/>
+        </g>
+        <g class="sign" transform="translate(470,470)"><rect x="-56" y="-16" width="112" height="30" rx="8"/><text y="6">الفهرس</text></g>
+        <g class="tick" transform="translate(728,424)"><circle r="18" fill="#1fae6b" stroke="#fff" stroke-width="3"/><path d="M-8 0l5 6 11-12" stroke="#fff" stroke-width="4" fill="none"/></g>
+        <rect class="hit" x="410" y="408" width="335" height="92"/>
+      </g>
+    </svg>
+  </div>
+
+  <aside class="side" aria-live="polite">
+    <div class="who">
+      <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#ffd23f"/><circle cx="32" cy="28" r="13" fill="#8b5a3c"/><path d="M18 26q14-22 28 0q-2-16-14-16t-14 16z" fill="#2b1a3a"/><rect x="18" y="42" width="28" height="22" rx="10" fill="#ff5a5f"/><circle cx="27" cy="28" r="2" fill="#14203f"/><circle cx="37" cy="28" r="2" fill="#14203f"/><path d="M27 33q5 4 10 0" stroke="#14203f" stroke-width="2" fill="none"/></svg>
+      <div><b>أبلة نور</b><small>أمينة المكتبة</small></div>
+    </div>
+    <span class="step" id="step">البداية</span>
+    <div class="bubble" id="bubble">أهلاً يا بطل! في المكتبة دي كنز مستخبي. هديلك ألغاز، وكل لغز هيوديك لمكان. لو لقيته هتاخد حرف، ولما تجمع الحروف كلها هتفتح صندوق الكنز!</div>
+    <div class="fb" id="fb"></div>
+    <button class="go" id="go">يلا نبدأ الرحلة</button>
+    <p class="note">نموذج أولي: الألغاز والرسومات مثال ويمكن تغييرها حسب مكتبتك.</p>
+  </aside>
+</main>
+
+<style>
+.over{position:fixed;inset:0;background:rgba(10,20,50,.72);display:none;place-items:center;padding:16px;z-index:5}
+.over.on{display:grid}
+.cert{background:#fff8e0;color:#3b2414;border:8px double #c9772c;border-radius:22px;max-width:520px;width:100%;padding:24px 20px;text-align:center;animation:pop .5s}
+.cert h2{margin:0;font-size:clamp(30px,6vw,42px);line-height:1.1;color:#c63c41}
+.cert p{margin:6px 0 12px}
+.stars{font-size:46px;letter-spacing:6px;color:#ccc;line-height:1}
+.stars .on{color:#f2b400}
+.cert label{display:block;font-weight:700;margin:12px 0 4px}
+.cert input{font:inherit;font-size:18px;width:100%;max-width:300px;padding:8px 12px;border-radius:12px;border:3px solid #c9772c;text-align:center;background:#fff;color:#3b2414}
+.cname{font-size:28px;font-weight:800;min-height:40px;color:#1f3c88;margin-top:8px}
+.alt{background:transparent;color:#1f3c88;border:3px solid #1f3c88;width:100%;margin-top:10px;font-size:17px}
+.alt[hidden],.go[hidden]{display:none}
+.word{font-size:40px;font-weight:800;letter-spacing:4px;color:#1f3c88}
+</style>
+<div class="over" id="over" role="dialog" aria-modal="true" aria-labelledby="ct">
+  <div class="cert">
+    <svg width="120" height="90" viewBox="0 0 120 90" aria-hidden="true"><path d="M14 40q46-50 92 0" fill="#e08a3a" stroke="#6b3d1f" stroke-width="5"/><rect x="14" y="40" width="92" height="46" rx="6" fill="#c9772c" stroke="#6b3d1f" stroke-width="5"/><circle cx="40" cy="30" r="7" fill="#ffd23f"/><circle cx="62" cy="22" r="8" fill="#ffd23f"/><circle cx="82" cy="32" r="6" fill="#ffd23f"/><rect x="50" y="46" width="20" height="18" rx="3" fill="#ffd23f" stroke="#6b3d1f" stroke-width="3"/></svg>
+    <h2 id="ct">لقيت الكنز!</h2>
+    <div class="word" id="word">مكتبة</div>
+    <p id="msg">الكنز الحقيقي هو الكتب اللي جوه المكتبة. كل كتاب بتقراه بيفتحلك باب جديد.</p>
+    <div class="stars" id="stars"></div>
+    <label for="nm">اكتب اسمك عشان تاخد شهادة "القارئ المستكشف"</label>
+    <input id="nm" maxlength="30" autocomplete="off" placeholder="اسمك هنا">
+    <div class="cname" id="cname"></div>
+    <button class="go" id="nextLvl" style="margin-top:12px">المرحلة اللي بعدها</button>
+    <button class="alt" id="again">العب المرحلة دي تاني</button>
+  </div>
+</div>
+
+<script>
+{
+const levels=[
+ {word:'مكتبة',hintAt:2,noSign:false,
+  intro:'أهلاً يا بطل! في المكتبة دي كنز مستخبي. هديلك ألغاز، وكل لغز هيوديك لمكان. لو لقيته هتاخد حرف، ولما تجمع الحروف كلها هتفتح صندوق الكنز!',
+  msg:'الكنز الحقيقي هو الكتب اللي جوه المكتبة. كل كتاب بتقراه بيفتحلك باب جديد.',
+  steps:[
+ {id:'globe',l:'م',q:'أنا مدوّرة زي الكورة، وعليّا كل بلاد الدنيا وبحارها. لفّني وشوف العالم كله! أنا فين؟',f:'برافو! في المكتبة كتب عن كل بلاد العالم، زي الأطلس اللي فيه خرايط الدول.'},
+ {id:'stories',l:'ك',q:'هنا حكايات الأميرات والحيوانات والمغامرات. كل كتاب على الرف ده فيه حكاية حلوة. روح له!',f:'شاطر! رف القصص فيه حكايات من كل البلاد، اختار منه قصة تقراها النهارده.'},
+ {id:'science',l:'ت',q:'عايز تعرف ليه النجوم بتلمع والقمر بيكبر ويصغر؟ دوّر على المكان اللي فيه جهاز تبص بيه على السما.',f:'عظيم! ده التلسكوب، وجنبه كتب العلوم اللي بتجاوب على أسئلة "ليه؟" و"إزاي؟".'},
+ {id:'reading',l:'ب',q:'مكان مريح فيه مخدات وسجادة ملونة، تقعد فيه وتقرا بهدوء من غير دوشة. فين هو؟',f:'ممتاز! في المكتبة بنقرا بهدوء عشان كل أصحابنا يقدروا يركزوا.'},
+ {id:'computer',l:'ة',q:'فيه شاشة وكيبورد، ولو كتبت فيه اسم أي كتاب يقولك هو موجود على أنهي رف. أنا مين؟',f:'جامد! ده الفهرس، بيقولك رقم الكتاب ومكانه بالظبط عشان تلاقيه بسرعة.'},
+ {id:'old',l:null,q:'جمعت كل الحروف! آخر لغز: الكنز مستخبي عند أقدم رف في المكتبة، كتبه لونها بني وعليها تراب الزمن. يلا افتحه!'}]},
+ {word:'كتاب',hintAt:3,noSign:false,
+  intro:'المرحلة التانية: مهمة البحث عن كتاب! هتمشي زي أي قارئ حقيقي، من أول ما تدوّر على الكتاب لحد ما تقعد تقراه. المكان الصح مش هينوّر غير بعد 3 محاولات.',
+  msg:'عرفت إزاي تلاقي أي كتاب في المكتبة بنفسك. ده أهم سر عند القرّاء الشاطرين!',
+  steps:[
+ {id:'computer',l:'ك',q:'عايز كتاب عن الديناصورات بس مش عارف مكانه. اسأل الجهاز اللي يعرف مكان كل كتاب في المكتبة.',f:'الفهرس قالك: كتب الحيوانات والديناصورات في قسم العلوم!'},
+ {id:'science',l:'ت',q:'الفهرس قال إن كتاب الديناصورات في القسم اللي فيه التلسكوب. روح هات الكتاب!',f:'لقيته! قسم العلوم فيه كتب عن الحيوانات والفضاء والتجارب.'},
+ {id:'globe',l:'ا',q:'الديناصورات كانت عايشة في قارات كتير. روح للمكان اللي تشوف عليه كل قارات العالم.',f:'القارات سبعة: آسيا وأفريقيا وأوروبا وأمريكا الشمالية وأمريكا الجنوبية وأستراليا وأنتاركتيكا.'},
+ {id:'reading',l:'ب',q:'الكتاب معاك! دلوقتي اقعد في المكان المريح اللي فيه المخدات وابدأ تقرا بهدوء.',f:'قراءة ممتعة! ولما تخلص، رجّع الكتاب لأمينة المكتبة.'},
+ {id:'old',l:null,q:'جمعت الحروف! كنز المرحلة دي مستخبي برضه وسط أقدم كتب في المكتبة. روح افتحه!'}]},
+ {word:'معرفة',hintAt:3,noSign:true,
+  intro:'المرحلة التالتة للمستكشفين المحترفين: اللافتات اختفت من المكتبة! لازم تعرف كل مكان من شكله بس. جاهز؟',
+  msg:'بقيت تعرف كل ركن في المكتبة من غير ما تقرا اللافتات. إنت دلوقتي مستكشف محترف!',
+  steps:[
+ {id:'stories',l:'م',q:'أنا رف مليان خيال: فيه سندريلا وعلاء الدين والسندباد. كتبي ملونة وكتير. أنا فين؟',f:'الحكايات الشعبية زي ألف ليلة وليلة موجودة في رف القصص.'},
+ {id:'globe',l:'ع',q:'لو عايز تعرف نهر النيل بيبدأ منين وبيعدي على أنهي بلاد، تروح لمين؟',f:'نهر النيل من أطول أنهار العالم، وبيعدي على بلاد كتير في أفريقيا لحد ما يوصل مصر.'},
+ {id:'computer',l:'ر',q:'كل كتاب في المكتبة ليه رقم زي بطاقة الهوية. مين يعرف رقم كل كتاب ومكانه؟',f:'الرقم ده اسمه رقم التصنيف، وبيخلّي كتب نفس الموضوع جنب بعض على الرف.'},
+ {id:'science',l:'ف',q:'سؤال صعب: الشمس أكبر ولا الأرض؟ الإجابة عند القسم اللي بيدرس النجوم والكواكب.',f:'الشمس أكبر من الأرض بكتير جدًا، ممكن يدخل جواها أكتر من مليون أرض!'},
+ {id:'reading',l:'ة',q:'قاعدة مهمة في المكتبة: بنتكلم بصوت واطي. فين أهدى مكان نقعد نقرا فيه؟',f:'برافو! الهدوء بيساعد الكل يركز ويستمتع بالقراءة.'},
+ {id:'old',l:null,q:'آخر كنز في الرحلة كلها! مستخبي عند الرف اللي كتبه قديمة ولونها بني. يلا!'}]}
+];
+const $=s=>document.querySelector(s);
+const slots=$('#slots'),bubble=$('#bubble'),fb=$('#fb'),go=$('#go'),step=$('#step'),over=$('#over'),map=$('#map');
+let L=0,i=-1,miss=0,total=0,waiting=false,ac,musOn=true,timer=null,nextT=0,beat=0,mGain;
+
+const colors=['#ff5a5f','#ffd23f','#3aa8f0','#1fae6b','#7d4dd8','#ff9f43'];
+const books=(x0,w,c,old)=>[118,200,282].map(y=>{let x=x0,s='';let k=0;while(x<x0+w-10){const bw=10+((k*7+y)%9);const h=58+((k*13+y)%16);s+=`<rect x="${x}" y="${y+66-h}" width="${bw}" height="${h}" rx="2" fill="${old?['#7a4a2a','#6b3d1f','#8d5a34','#5a3018'][k%4]:c[(k+y)%c.length]}"/>`;x+=bw+3;k++}return s}).join('');
+$('#storyBooks').innerHTML=books(44,126,colors,false);
+$('#oldBooks').innerHTML=books(654,116,null,true);
+
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}}
+function note(f,t,d,v,type,dest){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(dest||ac.destination);o.start(t);o.stop(t+d+.05)}
+function tone(f,d){if(!audio())return;try{note(f,ac.currentTime,d,.15,'sine')}catch(e){}}
+
+// soft music-box loop (C pentatonic)
+const mel=[523,659,784,659,587,523,440,523, 587,659,587,523,440,392,440,0, 523,659,784,880,784,659,587,659, 523,587,523,440,392,440,523,0];
+const bass=[131,110,147,98];
+function sched(){while(nextT<ac.currentTime+.4){const f=mel[beat%mel.length];if(f)note(f,nextT,.9,.05,'triangle',mGain);if(beat%8===0)note(bass[(beat/8|0)%bass.length],nextT,2.6,.06,'sine',mGain);nextT+=.42;beat++}}
+function startMusic(){if(!musOn||timer||!audio())return;try{if(!mGain){mGain=ac.createGain();mGain.gain.value=.7;mGain.connect(ac.destination)}nextT=ac.currentTime+.15;timer=setInterval(sched,120)}catch(e){}}
+function stopMusic(){clearInterval(timer);timer=null}
+function setMus(on){musOn=on;$('#mus').setAttribute('aria-pressed',on);$('#musT').textContent=on?'الموسيقى شغّالة':'الموسيقى مقفولة';on?startMusic():stopMusic()}
+$('#mus').addEventListener('click',()=>setMus(!musOn));
+document.addEventListener('visibilitychange',()=>{document.hidden?stopMusic():(i>=0&&startMusic())});
+
+function steps(){return levels[L].steps}
+
+function intro(){
+  const lv=levels[L];
+  i=-1;total=0;waiting=false;
+  $('#lvl').textContent=`المرحلة ${L+1} من ${levels.length}`;
+  map.classList.toggle('nosign',lv.noSign);
+  slots.innerHTML=[...lv.word].map(()=>'<div class="slot"></div>').join('');
+  document.querySelectorAll('.st').forEach(e=>e.classList.remove('done','hint'));
+  $('#chest').classList.remove('show');
+  step.textContent=`المرحلة ${L+1}`;
+  bubble.textContent=lv.intro;
+  fb.className='fb';fb.textContent='';
+  go.hidden=false;go.textContent=L?'ابدأ المرحلة':'يلا نبدأ الرحلة';
+}
+
+function next(){
+  startMusic();
+  const st=steps();
+  i++;miss=0;waiting=false;fb.className='fb';fb.textContent='';go.hidden=true;
+  document.querySelectorAll('.st.hint').forEach(e=>e.classList.remove('hint'));
+  if(i===st.length-1)$('#chest').classList.add('show');
+  step.textContent=`المرحلة ${L+1} · لغز ${i+1} من ${st.length}`;
+  bubble.textContent=st[i].q;
+}
+
+function pick(el){
+  const st=steps();
+  if(i<0||waiting||i>=st.length)return;
+  const s=st[i];
+  if(el.dataset.id===s.id){
+    tone(660,.15);setTimeout(()=>tone(880,.25),120);
+    el.classList.remove('hint');el.classList.add('done');
+    if(!s.l){waiting=true;setTimeout(win,500);return}
+    slots.children[i].textContent=s.l;slots.children[i].classList.add('got');
+    fb.className='fb ok';fb.textContent=s.f+` خدت حرف "${s.l}".`;
+    waiting=true;go.hidden=false;go.textContent='اللغز اللي بعده';go.focus();
+  }else{
+    if(el.classList.contains('done'))return;
+    tone(220,.2);miss++;total++;
+    el.classList.remove('shake');void el.getBBox();el.classList.add('shake');
+    const h=levels[L].hintAt;
+    fb.className='fb no';
+    fb.textContent=miss>=h?'قربت! بص على المكان اللي بينوّر.':'مش هنا! اقرا اللغز تاني وجرّب مكان تاني.';
+    if(miss>=h)document.querySelector(`.st[data-id="${s.id}"]`).classList.add('hint');
+  }
+}
+
+function win(){
+  const lv=levels[L],last=L===levels.length-1;
+  const n=total<=2?3:total<=5?2:1;
+  $('#stars').innerHTML=[0,1,2].map(k=>`<span class="${k<n?'on':''}">★</span>`).join('');
+  $('#ct').textContent=last?'خلصت الرحلة كلها!':`خلصت المرحلة ${L+1}!`;
+  $('#word').textContent=lv.word;
+  $('#msg').textContent=lv.msg;
+  $('#nextLvl').textContent=last?'ابدأ الرحلة من الأول':'المرحلة اللي بعدها';
+  over.classList.add('on');tone(523,.15);setTimeout(()=>tone(659,.15),150);setTimeout(()=>tone(784,.35),300);
+  setTimeout(()=>$('#nm').focus(),300);
+}
+
+function close(){over.classList.remove('on')}
+$('#nextLvl').addEventListener('click',()=>{close();L=(L+1)%levels.length;intro()});
+$('#again').addEventListener('click',()=>{close();intro()});
+
+document.querySelectorAll('.st').forEach(el=>{
+  el.addEventListener('click',()=>pick(el));
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(el)}});
+  el.addEventListener('animationend',()=>el.classList.remove('shake'));
+});
+go.addEventListener('click',next);
+let nm='';
+$('#nm').addEventListener('input',e=>{nm=e.target.value.trim();$('#cname').textContent=nm?`شهادة القارئ المستكشف: ${nm}`:''});
+intro();
+}
+</script>
+</body>
+</html>

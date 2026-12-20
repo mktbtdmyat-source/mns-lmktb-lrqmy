@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تحديات الأبطال الصغيرة</title>
+<meta name="claude:search" content="ثلاث ألعاب عربية للأطفال لها فوز وخسارة وأصوات: اصطياد الفواكه الساقطة مع تجنب القنابل، لعبة ضرب الخلد السريعة مع عدّاد وقت، وترتيب حروف الكلمة الصحيحة بثلاث محاولات. ألوان مبهجة وأزرار كبيرة.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#e7f5ff;--card:#fff;--ink:#3b2f5c;--a:#ff8fab;--b:#74c0fc;--c:#8ce99a;--d:#ffd43b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d2540;--card:#2c3760;--ink:#fff3d6}}
+:root[data-theme="dark"]{--bg:#1d2540;--card:#2c3760;--ink:#fff3d6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo","Segoe UI",Tahoma,sans-serif;text-align:center;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:14px}
+h1{margin:6px 0;font-size:27px}
+button{font:inherit;color:#3b2f5c;border:0;border-radius:22px;cursor:pointer}
+.menu button{display:block;width:100%;margin:14px 0;padding:22px;font-size:25px;font-weight:700;box-shadow:0 5px 0 rgba(0,0,0,.15)}
+.hud{display:flex;justify-content:space-between;font-size:22px;font-weight:700;margin:8px 0}
+.home{background:var(--d);padding:8px 16px;font-size:18px;font-weight:700;margin-bottom:6px}
+.area{position:relative;height:380px;background:var(--card);border-radius:24px;overflow:hidden;touch-action:manipulation}
+.it{position:absolute;font-size:46px;line-height:1;cursor:pointer;background:none;padding:6px}
+.holes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.hole{aspect-ratio:1;font-size:56px;background:#8d6e63;box-shadow:inset 0 -8px 0 rgba(0,0,0,.25)}
+.big{font-size:80px;margin:10px 0}
+.opts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.opts button{min-width:72px;padding:16px 12px;font-size:36px;font-weight:700;background:var(--d);box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.opts button.used{opacity:.25}
+.slots{font-size:40px;font-weight:700;letter-spacing:8px;min-height:60px;background:var(--card);border-radius:18px;padding:8px}
+.end{position:absolute;inset:0;background:rgba(40,30,70,.88);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:34px;font-weight:700;border-radius:24px}
+.end button{background:var(--c);padding:14px 30px;font-size:24px;font-weight:700}
+.hide{display:none}
+.rel{position:relative}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <button class="home hide" id="home">🏠 الرئيسية</button>
+ <h1 id="title">تحديات الأبطال الصغيرة</h1>
+ <div id="menu" class="menu">
+  <button style="background:var(--a)" data-g="1">🍎 اصطياد الفواكه</button>
+  <button style="background:var(--b)" data-g="2">🐹 اضرب الخلد</button>
+  <button style="background:var(--c)" data-g="3">🔤 رتّب الحروف</button>
+ </div>
+ <div id="game" class="rel"></div>
+</div>
+<script>
+var $=function(i){return document.getElementById(i)},G=$("game"),timers=[],AC=null;
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){return a.slice().sort(function(){return Math.random()-.5})}
+function tone(f,d,t,delay){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+(delay||0);o.type=t||"sine";o.frequency.value=f;g.gain.setValueAtTime(.1,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}}
+function sGood(){tone(700,.12,"triangle");tone(950,.15,"triangle",.1)}
+function sBad(){tone(180,.3,"sawtooth")}
+function sWin(){[523,659,784,1047].forEach(function(f,i){tone(f,.25,"triangle",i*.15)})}
+function sLose(){[400,330,260,180].forEach(function(f,i){tone(f,.3,"sawtooth",i*.2)})}
+function clear(){timers.forEach(function(t){clearInterval(t);clearTimeout(t)});timers=[]}
+function every(f,ms){var t=setInterval(f,ms);timers.push(t);return t}
+function later(f,ms){var t=setTimeout(f,ms);timers.push(t);return t}
+function show(n,title){clear();$("menu").classList.toggle("hide",!!n);$("home").classList.toggle("hide",!n);$("title").textContent=title||"تحديات الأبطال الصغيرة";G.innerHTML=""}
+function finish(ok,again){clear();var e=document.createElement("div");e.className="end";
+ e.innerHTML=(ok?"<div class='big'>🏆</div>كسبت! برافو عليك":"<div class='big'>😢</div>خسرت… جرّب تاني")+"<button id='ag'>العب تاني 🔄</button>";
+ G.appendChild(e);$("ag").onclick=again;ok?sWin():sLose()}
+$("home").onclick=function(){show()};
+document.querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){AC&&AC.resume&&AC.resume();[0,g1,g2,g3][+b.dataset.g]()}});
+
+function g1(){
+ show(1,"🍎 اصطياد الفواكه");var score=0,lives=3,left=30,over=false;
+ G.innerHTML='<div class="hud"><span id="s">🍎 0/10</span><span id="l">❤️❤️❤️</span><span id="t">⏱ 30</span></div><div class="area" id="a"></div>';
+ var a=$("a");
+ function upd(){$("s").textContent="🍎 "+score+"/10";$("l").textContent=lives>0?Array(lives+1).join("❤️"):"💔"}
+ function end(ok){if(over)return;over=true;finish(ok,g1)}
+ every(function(){if(over)return;var bomb=Math.random()<.3,el=document.createElement("button");el.className="it";el.textContent=bomb?"💣":rnd(["🍎","🍌","🍓","🍇"]);
+  el.style.left=(Math.random()*(a.clientWidth-60))+"px";var y=-50;el.style.top=y+"px";a.appendChild(el);
+  el.onpointerdown=function(){if(over||el.dead)return;el.dead=1;el.remove();
+   if(bomb){lives--;sBad();upd();if(lives<=0)end(false)}else{score++;sGood();upd();if(score>=10)end(true)}};
+  var m=every(function(){y+=7;el.style.top=y+"px";if(y>a.clientHeight||over){clearInterval(m);el.remove()}},40)},750);
+ every(function(){if(over)return;left--;$("t").textContent="⏱ "+left;if(left<=0)end(false)},1000);
+}
+
+function g2(){
+ show(2,"🐹 اضرب الخلد");var score=0,left=25,over=false,cur=-1;
+ G.innerHTML='<div class="hud"><span id="s">🐹 0/10</span><span id="t">⏱ 25</span></div><div class="holes" id="h"></div>';
+ var h=$("h"),hs=[];
+ for(var i=0;i<9;i++){(function(i){var b=document.createElement("button");b.className="hole";b.onpointerdown=function(){
+  if(over||i!==cur)return;cur=-1;b.textContent="💥";score++;sGood();$("s").textContent="🐹 "+score+"/10";if(score>=10){over=true;finish(true,g2)}};
+  h.appendChild(b);hs.push(b)})(i)}
+ every(function(){if(over)return;hs.forEach(function(b){b.textContent=""});cur=Math.floor(Math.random()*9);hs[cur].textContent="🐹";tone(300,.06,"square")},800);
+ every(function(){if(over)return;left--;$("t").textContent="⏱ "+left;if(left<=0){over=true;finish(false,g2)}},1000);
+}
+
+var W=[["🐱","قطة"],["🐟","سمكة"],["🐘","فيل"],["🍎","تفاحة"],["🦁","أسد"],["🐰","أرنب"],["🌙","قمر"],["🚗","سيارة"]];
+function g3(){
+ show(3,"🔤 رتّب الحروف");var lives=3,round=0,words=shuffle(W).slice(0,3),over=false;
+ function next(){
+  if(round>=3){over=true;finish(true,g3);return}
+  var w=words[round],pos=0,L=w[1].split("");
+  G.innerHTML='<div class="hud"><span>✅ '+round+'/3</span><span id="l">'+Array(lives+1).join("❤️")+'</span></div><div class="big">'+w[0]+'</div><div class="slots" id="sl">'+L.map(function(){return "_"}).join(" ")+'</div><div class="opts" id="o"></div>';
+  shuffle(L.map(function(c,i){return [c,i]})).forEach(function(p){var b=document.createElement("button");b.textContent=p[0];
+   b.onclick=function(){if(over||b.classList.contains("used"))return;
+    if(p[0]===L[pos]){b.classList.add("used");pos++;sGood();var s=L.map(function(c,i){return i<pos?c:"_"});$("sl").textContent=s.join(" ");
+     if(pos==L.length){round++;tone(880,.2,"triangle");later(next,700)}}
+    else{lives--;sBad();$("l").textContent=lives>0?Array(lives+1).join("❤️"):"💔";if(lives<=0){over=true;later(function(){finish(false,g3)},300)}}};
+   $("o").appendChild(b)});
+ }
+ next();
+}
+</script>
+</body>
+</html>

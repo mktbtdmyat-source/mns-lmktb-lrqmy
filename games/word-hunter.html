@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>صياد الكلمات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17352b;--soft:#3f5f52;--accent:#0f7a55;--deep:#0a5c40;--chip:#dff2e6;--line:rgba(255,255,255,.85);--bad:#a05a52}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Tajawal",system-ui,sans-serif;color:var(--ink);min-height:100svh;background:linear-gradient(165deg,#f2faf4,#dff2e5 48%,#cdeeda);-webkit-font-smoothing:antialiased}
+main{max-width:820px;margin:0 auto;padding:22px 18px 40px}
+h1{margin:0 0 6px;font-size:clamp(1.5rem,4.5vw,2rem);font-weight:800}
+.lede{margin:0 0 18px;color:var(--soft);line-height:1.9}
+.glass{background:linear-gradient(135deg,rgba(246,253,248,.78),rgba(226,246,233,.45));border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 34px rgba(10,92,64,.12),inset 0 1px 0 rgba(255,255,255,.8)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid var(--line);font-weight:700;font-size:.9rem}
+.pill b{color:var(--deep)} .pill.low b{color:#b04a3e}
+.hud .sp{flex:1}
+.btn{font-family:inherit;font-weight:800;font-size:.95rem;cursor:pointer;border:0;border-radius:12px;padding:11px 20px;min-height:48px;background:linear-gradient(145deg,#128a5e,#0a6b48);color:#fff;box-shadow:0 6px 18px rgba(15,122,85,.3)}
+.btn:hover{background:var(--deep)} .btn:disabled{opacity:.45;cursor:default;box-shadow:none}
+.btn.ghost{background:rgba(255,255,255,.6);color:var(--deep);border:1px solid var(--line);box-shadow:none}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:16px;align-items:start}
+.board{padding:14px}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;touch-action:none;user-select:none;-webkit-user-select:none}
+.cell{aspect-ratio:1;display:grid;place-items:center;border-radius:9px;background:rgba(255,255,255,.62);border:1px solid rgba(15,122,85,.14);font-weight:800;font-size:clamp(.95rem,3.4vw,1.3rem);cursor:pointer;line-height:1}
+.cell.sel{background:#bfe6cf;border-color:var(--accent);color:var(--deep)}
+.cell.found{background:var(--accent);border-color:var(--accent);color:#fff}
+.cell.hint{box-shadow:inset 0 0 0 3px #d9a93b;background:#fdf3d8}
+.words{padding:18px}
+.words h2{margin:0 0 12px;font-size:1rem;font-weight:800}
+.words ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.words li{padding:8px 13px;border-radius:10px;background:rgba(255,255,255,.55);border:1px solid var(--line);font-weight:800}
+.words li.done{color:var(--soft);text-decoration:line-through;background:var(--chip)}
+.feedback{min-height:32px;font-weight:800;line-height:1.8;margin:12px 2px 0;color:var(--deep)}
+.panel{padding:34px 26px;text-align:center}
+.panel h2{margin:0 0 10px;font-size:1.55rem;font-weight:800}
+.panel p{color:var(--soft);line-height:2;margin:0 auto 20px;max-width:500px}
+.rules{text-align:start;max-width:460px;margin:0 auto 24px;line-height:2;color:var(--soft);padding-inline-start:20px}
+.big-score{font-size:2.4rem;font-weight:800;color:var(--deep);line-height:1.2}
+:focus-visible{outline:3px solid rgba(15,122,85,.55);outline-offset:2px}
+@media(max-width:640px){.layout{grid-template-columns:1fr}.words ul{flex-direction:row;flex-wrap:wrap}.words li{padding:6px 12px;font-size:.92rem}.board{padding:9px}.grid{gap:3px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>صياد الكلمات</h1>
+  <p class="lede">كلمات من عالم المكتبة والقراءة ودمياط مستخبية في شبكة الحروف — اصطادها كلها قبل ما الوقت يخلص.</p>
+  <div id="app"></div>
+</main>
+<script>
+"use strict";
+var POOL = ["مكتبة","كتاب","قراءة","تراث","نيل","أثاث","دمياط","مشبك","رفوف","قصة","حكاية","فهرس","إعارة","قارئ","نجارة","بحر","طابية","حروف","علم","كنز"];
+var N = 10, COUNT = 8, TIME = 180;
+var FILL = "ابتثجحخدذرزسشصضطظعغفقكلمنهوية";
+var app = document.getElementById("app");
+var S = null, tick = null;
+
+function ar(n){ return String(n).replace(/\d/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+function shuffle(a){ a = a.slice(); for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function clock(s){ return ar(Math.floor(s / 60)) + ":" + ar(String(s % 60).padStart(2, "0")); }
+
+function startScreen(){
+  clearInterval(tick);
+  app.innerHTML =
+    '<section class="panel glass"><h2>الشبكة مليانة كلمات مستخبية</h2>' +
+    '<p>' + ar(COUNT) + ' كلمات من المكتبة ودمياط مخبأة أفقيًا ورأسيًا بين الحروف. لاقيهم كلهم في ' + ar(3) + ' دقائق.</p>' +
+    '<ul class="rules">' +
+    '<li>اسحب بإصبعك أو بالفأرة على حروف الكلمة، أو دوس على أول حرف وبعدين آخر حرف.</li>' +
+    '<li>كل كلمة بـ' + ar(100) + ' نقطة، والوقت اللي يفضل بيتحول لنقاط زيادة.</li>' +
+    '<li>معاك ' + ar(3) + ' تلميحات، والتلميح بيعلّم أول حرف من كلمة لسه مستخبية وبينقّص ' + ar(30) + ' نقطة.</li></ul>' +
+    '<button type="button" class="btn" id="go">ابدأ الصيد</button></section>';
+  document.getElementById("go").addEventListener("click", newGame);
+}
+
+/* يبني شبكة صالحة دائمًا: يعيد المحاولة حتى تستقر الكلمات الثماني كلها */
+function buildGrid(words){
+  for(var attempt = 0; attempt < 400; attempt++){
+    var g = [], placed = [], ok = true;
+    for(var r = 0; r < N; r++){ g.push([]); for(var c = 0; c < N; c++) g[r].push(null); }
+    var order = words.slice().sort(function(a, b){ return b.length - a.length; });
+    for(var w = 0; w < order.length && ok; w++){
+      var word = order[w], done = false;
+      for(var t = 0; t < 300 && !done; t++){
+        var vert = Math.random() < .5;
+        var r0 = Math.floor(Math.random() * (vert ? N - word.length + 1 : N));
+        var c0 = Math.floor(Math.random() * (vert ? N : N - word.length + 1));
+        var cells = [], fits = true;
+        for(var k = 0; k < word.length; k++){
+          var rr = vert ? r0 + k : r0, cc = vert ? c0 : c0 + k;
+          if(g[rr][cc] !== null && g[rr][cc] !== word[k]){ fits = false; break; }
+          cells.push([rr, cc]);
+        }
+        if(fits){
+          cells.forEach(function(p, k2){ g[p[0]][p[1]] = word[k2]; });
+          placed.push({ word: word, cells: cells, found: false });
+          done = true;
+        }
+      }
+      if(!done) ok = false;
+    }
+    if(ok){
+      for(var r2 = 0; r2 < N; r2++) for(var c2 = 0; c2 < N; c2++)
+        if(g[r2][c2] === null) g[r2][c2] = FILL[Math.floor(Math.random() * FILL.length)];
+      return { grid: g, placed: placed };
+    }
+  }
+  return null;
+}
+
+function newGame(){
+  clearInterval(tick);
+  var words = shuffle(POOL).slice(0, COUNT);
+  var built = buildGrid(words);
+  S = { grid: built.grid, placed: built.placed, words: words, score: 0, hints: 3, left: TIME, over: false, anchor: null, dragging: false, moved: false, sel: [] };
+  render();
+  tick = setInterval(function(){
+    S.left--;
+    var el = document.getElementById("time");
+    if(el){ el.textContent = clock(Math.max(0, S.left)); el.parentNode.classList.toggle("low", S.left <= 30); }
+    if(S.left <= 0) endGame(false);
+  }, 1000);
+}
+
+function render(){
+  app.innerHTML =
+    '<div class="hud"><span class="pill">الوقت <b id="time">' + clock(S.left) + '</b></span>' +
+    '<span class="pill">اصطدت <b id="got">' + ar(0) + '</b> من ' + ar(COUNT) + '</span>' +
+    '<span class="pill">النقاط <b id="score">' + ar(0) + '</b></span><span class="sp"></span>' +
+    '<button type="button" class="btn ghost" id="hint">تلميح (' + ar(S.hints) + ')</button>' +
+    '<button type="button" class="btn ghost" id="restart">شبكة جديدة</button></div>' +
+    '<div class="layout"><section class="board glass"><div class="grid" id="grid" role="grid" aria-label="شبكة الحروف"></div>' +
+    '<p class="feedback" id="fb" aria-live="polite"></p></section>' +
+    '<aside class="words glass"><h2>الكلمات المستخبية</h2><ul id="list">' +
+    S.words.map(function(w){ return '<li data-w="' + w + '">' + w + '</li>'; }).join("") +
+    '</ul></aside></div>';
+  var grid = document.getElementById("grid");
+  for(var r = 0; r < N; r++) for(var c = 0; c < N; c++){
+    var d = document.createElement("div");
+    d.className = "cell"; d.textContent = S.grid[r][c];
+    d.setAttribute("data-r", r); d.setAttribute("data-c", c);
+    grid.appendChild(d);
+  }
+  grid.addEventListener("pointerdown", onDown);
+  grid.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+  document.getElementById("hint").addEventListener("click", useHint);
+  document.getElementById("restart").addEventListener("click", newGame);
+}
+
+function cellAt(e){
+  var el = document.elementFromPoint(e.clientX, e.clientY);
+  if(!el || !el.classList || !el.classList.contains("cell")) return null;
+  return [ +el.getAttribute("data-r"), +el.getAttribute("data-c") ];
+}
+function line(a, b){
+  var dr = b[0] - a[0], dc = b[1] - a[1];
+  if(dr !== 0 && dc !== 0) return Math.abs(dr) > Math.abs(dc) ? line(a, [b[0], a[1]]) : line(a, [a[0], b[1]]);
+  var steps = Math.max(Math.abs(dr), Math.abs(dc)), out = [];
+  for(var k = 0; k <= steps; k++) out.push([a[0] + Math.sign(dr) * k, a[1] + Math.sign(dc) * k]);
+  return out;
+}
+function paint(){
+  var keys = {};
+  S.sel.forEach(function(p){ keys[p[0] + "," + p[1]] = 1; });
+  document.querySelectorAll(".cell").forEach(function(el){
+    el.classList.toggle("sel", !!keys[el.getAttribute("data-r") + "," + el.getAttribute("data-c")]);
+  });
+}
+function onDown(e){
+  if(!S || S.over) return;
+  var p = cellAt(e); if(!p) return;
+  e.preventDefault();
+  if(S.anchor && !S.dragging){            /* دوسة تانية: أكمل الكلمة من المرساة */
+    S.sel = line(S.anchor, p); S.anchor = null; paint(); evaluate(); return;
+  }
+  S.anchor = p; S.dragging = true; S.moved = false; S.sel = [p]; paint();
+}
+function onMove(e){
+  if(!S || S.over || !S.dragging) return;
+  var p = cellAt(e); if(!p) return;
+  var next = line(S.anchor, p);
+  if(next.length > 1) S.moved = true;
+  S.sel = next; paint();
+}
+function onUp(){
+  if(!S || S.over || !S.dragging) return;
+  S.dragging = false;
+  if(S.moved){ S.anchor = null; evaluate(); }
+  /* من غير سحب: المرساة تفضل مستنية الدوسة التانية على آخر حرف */
+}
+function evaluate(){
+  var key = function(cells){ return cells.map(function(p){ return p[0] + "," + p[1]; }).join("|"); };
+  var selKey = key(S.sel), revKey = key(S.sel.slice().reverse());
+  var hit = null;
+  S.placed.forEach(function(p){ if(!p.found && (key(p.cells) === selKey || key(p.cells) === revKey)) hit = p; });
+  var fb = document.getElementById("fb");
+  if(hit){
+    hit.found = true; S.score += 100;
+    hit.cells.forEach(function(p){
+      var el = document.querySelector('.cell[data-r="' + p[0] + '"][data-c="' + p[1] + '"]');
+      el.classList.add("found"); el.classList.remove("hint");
+    });
+    document.querySelector('#list li[data-w="' + hit.word + '"]').classList.add("done");
+    var got = S.placed.filter(function(p){ return p.found; }).length;
+    document.getElementById("got").textContent = ar(got);
+    document.getElementById("score").textContent = ar(S.score);
+    fb.textContent = "اصطدت «" + hit.word + "» — +" + ar(100) + " نقطة";
+    S.sel = []; paint();
+    if(got === COUNT) endGame(true);
+  } else {
+    fb.textContent = S.sel.length > 1 ? "دي مش كلمة من القائمة… بص كويس وحاول تاني." : "";
+    S.sel = []; paint();
+  }
+}
+function useHint(){
+  if(S.over || S.hints <= 0) return;
+  var rest = S.placed.filter(function(p){ return !p.found; });
+  if(!rest.length) return;
+  S.hints--; S.score = Math.max(0, S.score - 30);
+  var p = rest[Math.floor(Math.random() * rest.length)];
+  var el = document.querySelector('.cell[data-r="' + p.cells[0][0] + '"][data-c="' + p.cells[0][1] + '"]');
+  el.classList.add("hint");
+  document.getElementById("score").textContent = ar(S.score);
+  var b = document.getElementById("hint");
+  b.textContent = "تلميح (" + ar(S.hints) + ")"; b.disabled = S.hints <= 0;
+  document.getElementById("fb").textContent = "الحرف المعلّم بالأصفر هو أول حرف من «" + p.word + "».";
+}
+function endGame(won){
+  if(S.over) return;
+  S.over = true; clearInterval(tick);
+  var bonus = won ? S.left * 2 : 0;
+  S.score += bonus;
+  var got = S.placed.filter(function(p){ return p.found; }).length;
+  var missed = S.placed.filter(function(p){ return !p.found; }).map(function(p){ return p.word; });
+  app.innerHTML =
+    '<section class="panel glass"><h2>' + (won ? "اصطدت الكلمات كلها!" : "خلص الوقت والشبكة كسبت الجولة دي") + '</h2>' +
+    '<p>' + (won
+      ? "عين صياد بجد — " + ar(COUNT) + " كلمات من المكتبة ودمياط، والوقت اللي فضل زوّدك " + ar(bonus) + " نقطة."
+      : "اصطدت " + ar(got) + " من " + ar(COUNT) + "، واللي هربوا منك: " + missed.join("، ") + ". الشبكة الجاية كلماتها مختلفة.") + '</p>' +
+    '<div class="big-score">' + ar(S.score) + '</div><p>نقطة</p>' +
+    '<button type="button" class="btn" id="again">العب شبكة جديدة</button></section>';
+  document.getElementById("again").addEventListener("click", newGame);
+}
+
+startScreen();
+</script>
+</body>
+</html>

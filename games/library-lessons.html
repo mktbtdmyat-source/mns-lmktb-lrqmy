@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رحلة في المكتبة</title>
+<meta name="claude:search" content="لعبة تعليمية بالعربية تعلم الأطفال والكبار استخدام مواد المكتبة: أنواع المصادر والفهرس وتصنيف ديوي وآداب المكتبة، مع اختبار لكل درس ولعبة ترتيب الكتب على الرف.">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef0ea;--card:#fbfaf5;--ink:#243a33;--a:#456b5c;--b:#a8895a;--on:#fff;--ok:#1f6f45;--no:#9b3a32;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#17211e;--card:#212e29;--ink:#e8e6da;--a:#9fc3b2;--on:#17211e;--ok:#7fd3a4;--no:#eb9a91}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#17211e;--card:#212e29;--ink:#e8e6da;--a:#9fc3b2;--on:#17211e;--ok:#7fd3a4;--no:#eb9a91}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.8 Tajawal,Tahoma,sans-serif}
+main{max-width:560px;margin:auto;padding:18px}
+h1,h2{font-family:Amiri,serif;margin:8px 0;text-align:center;border-bottom:4px double var(--b)}
+.card{background:var(--card);border:1px solid var(--b);border-radius:6px;padding:16px;margin:14px 0}
+button,input{font:700 1rem Tajawal,Tahoma,sans-serif;width:100%;padding:11px;margin:5px 0;border:1px solid var(--a);border-radius:6px;background:var(--card);color:var(--ink)}
+button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--b)}
+.go{background:var(--a);color:var(--on)}
+.book{text-align:start;border-inline-start:12px solid var(--b)}
+.ok{color:var(--ok)}.no{color:var(--no)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const $=id=>document.getElementById(id),mix=a=>[...a].sort(()=>Math.random()-.5);
+// each question: [text, correct, wrong, wrong]
+const L=[
+{t:'📚 مصادر المكتبة',x:'الكتب للقراءة والاستعارة. المراجع (كالمعاجم والموسوعات) يُرجع إليها لمعلومة محددة وتُقرأ غالباً داخل المكتبة. الدوريات (المجلات والصحف) تصدر بانتظام.',q:[['أين تبحث عن معنى كلمة؟','المعجم','الصحيفة','الرواية'],['أي مما يلي من الدوريات؟','مجلة شهرية','أطلس','معجم'],['أين تجد خرائط العالم؟','الأطلس','ديوان الشعر','القصة']]},
+{t:'🔎 البحث في الفهرس',x:'الفهرس دليل محتويات المكتبة. ابحث بالعنوان أو المؤلف أو الموضوع، ثم سجّل رقم التصنيف لتجد الكتاب على الرف.',q:[['تعرف اسم الكاتب فقط. كيف تبحث؟','بالمؤلف','بالعنوان','بلون الغلاف'],['ما الذي يدلك على مكان الكتاب؟','رقم التصنيف','عدد الصفحات','سعر الكتاب'],['تريد كتباً عن الفضاء ولا تعرف عنواناً. تبحث بـ','الموضوع','المؤلف','دار النشر']]},
+{t:'🗂️ تصنيف ديوي العشري',x:'000 المعارف العامة، 100 الفلسفة وعلم النفس، 200 الديانات، 300 العلوم الاجتماعية، 400 اللغات، 500 العلوم، 600 التقنية، 700 الفنون، 800 الأدب، 900 التاريخ والجغرافيا.',q:[['كتاب عن الكواكب رقمه ضمن','500','800','200'],['ديوان شعر تجده في','800','300','600'],['رقم 900 يخص','التاريخ والجغرافيا','اللغات','الفنون']]},
+{t:'🤫 الاستعارة وآداب المكتبة',x:'حافظ على الهدوء، ولا تكتب في الكتب أو تثنِ صفحاتها، وأعد ما استعرته في موعده. وإن لم تعرف مكان الكتاب فاترك إعادته إلى الرف لأمين المكتبة.',q:[['انتهيت من كتاب ولا تعرف مكانه. ماذا تفعل؟','أسلمه لأمين المكتبة','أضعه في أي رف','آخذه معي'],['لتحديد الصفحة التي وصلت إليها','أستخدم فاصلة كتب','أثني الصفحة','أكتب عليها'],['لم تنه الكتاب وحان موعد إرجاعه','أطلب تجديد الإعارة','أحتفظ به بصمت','أعيره لصديق']]}];
+let name='',done={},cur,i,score,next;
+function show(h){scrollTo(0,0);$('app').innerHTML=h}
+const back='<button onclick="home()">العودة إلى القاعة</button>';
+function start(){show(`<h1>رحلة في المكتبة</h1><div class="card"><p>مرحباً بك. اكتب اسمك لنصدر لك بطاقة القارئ.</p><input id="n" maxlength="25" aria-label="الاسم" placeholder="الاسم"><button class="go" onclick="enter()">ادخل المكتبة</button><p id="e" class="no"></p></div>`)}
+function enter(){name=$('n').value.trim();if(!name){$('e').textContent='من فضلك اكتب اسمك';return}home()}
+function home(){show(`<h1>قاعة المكتبة</h1><p id="hi"></p>${L.map((l,k)=>`<button class="book" onclick="lesson(${k})">${l.t} ${done[k]!=null?`(${done[k]}/3)`:''}</button>`).join('')}<button class="book" onclick="shelf()">🏛️ لعبة ترتيب الرف</button>${Object.keys(done).length==4?'<button class="go" onclick="cert()">عرض شهادتي</button>':''}`);$('hi').textContent='أهلاً بك يا '+name+'، اختر درساً.'}
+function lesson(k){cur=k;i=score=0;show(`<h2>${L[k].t}</h2><div class="card">${L[k].x}</div><button class="go" onclick="ask()">ابدأ اختبار الدرس</button>${back}`)}
+function ask(){const q=L[cur].q[i];next=false;show(`<h2>السؤال ${i+1} من 3</h2><div class="card">${q[0]}</div>${mix(q.slice(1)).map(o=>`<button class="o" onclick="pick(this)">${o}</button>`).join('')}<p id="f" aria-live="polite"></p>${back}`)}
+function pick(b){if(next)return;next=true;const right=L[cur].q[i][1],ok=b.textContent==right;if(ok)score++;
+$('f').className=ok?'ok':'no';$('f').textContent=ok?'✓ إجابة صحيحة':'✗ الصحيح: '+right;
+$('f').insertAdjacentHTML('afterend',`<button class="go" onclick="step()">التالي</button>`)}
+function step(){if(++i<3)return ask();done[cur]=Math.max(done[cur]||0,score);show(`<h2>نتيجتك ${score} من 3</h2><button class="go" onclick="lesson(${cur})">إعادة الدرس</button>${back}`)}
+let order,left;
+function shelf(){const s=new Set();while(s.size<5)s.add(100+Math.floor(Math.random()*890));left=[...s];order=[...left].sort((a,b)=>a-b);
+show(`<h2>رتّب الرف</h2><p>اضغط على الكتب من الرقم الأصغر إلى الأكبر.</p>${left.map(n=>`<button class="book" onclick="put(this,${n})">📕 ${n}</button>`).join('')}<p id="f" aria-live="polite"></p><button onclick="shelf()">رف جديد</button>${back}`)}
+function put(b,n){const ok=n==order[0];if(ok){order.shift();b.disabled=true;b.style.opacity=.4}$('f').className=ok?'ok':'no';$('f').textContent=!order.length?'أحسنت، الرف مرتب!':ok?'صحيح، تابع':'يوجد رقم أصغر، حاول مرة أخرى'}
+function cert(){const t=Object.values(done).reduce((a,b)=>a+b,0);show(`<div class="card" style="text-align:center;border:6px double var(--b)"><h1>شهادة قارئ</h1><p>تُمنح إلى</p><h2 id="who"></h2><p>لإتمامه دروس المكتبة بنتيجة ${t} من 12</p></div>${back}`);$('who').textContent=name}
+start();
+</script>
+</body>
+</html>

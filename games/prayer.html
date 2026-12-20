@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تعلّم كيفية الصلاة</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#fdf6e3,#f7e8c8 55%,#efd9ae);color:#4a3418;min-height:100vh}
+  .wrap{max-width:860px;margin:0 auto;padding:18px 14px 40px}
+  header{text-align:center;padding:10px 0 4px}
+  .moon{font-size:2.2rem;line-height:1}
+  h1{margin:6px 0 4px;font-size:clamp(1.5rem,5vw,2.2rem);color:#7a521f}
+  .sub{margin:0;color:#8a6a3a;font-weight:600}
+  .tabs{display:flex;gap:10px;justify-content:center;margin:18px 0 6px;flex-wrap:wrap}
+  .tab{font-family:inherit;font-size:1rem;font-weight:800;padding:12px 22px;border-radius:999px;border:2px solid #d9b878;background:#fff8ea;color:#7a521f;cursor:pointer;min-height:50px}
+  .tab.active{background:linear-gradient(145deg,#1f7a6d,#14665a);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(20,102,90,.35)}
+  .stars{text-align:center;font-size:1.25rem;letter-spacing:4px;min-height:32px;margin:6px 0}
+  .msg{text-align:center;font-weight:800;font-size:1.05rem;min-height:30px;color:#14665a;margin:4px 0 10px}
+  .seq{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 auto 16px;max-width:760px}
+  .slot{width:64px;min-height:74px;border:2px dashed #d9b878;border-radius:14px;background:rgba(255,255,255,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;text-align:center}
+  .slot .n{font-size:.72rem;font-weight:800;color:#b08a4a}
+  .slot.done{border-style:solid;border-color:#1f7a6d;background:#e7f5f0}
+  .slot .t{font-size:.68rem;font-weight:800;line-height:1.35;color:#14665a}
+  .slot svg{width:30px;height:30px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+  .card{font-family:inherit;background:#fffdf6;border:2px solid #e6cf9e;border-radius:18px;padding:14px 8px 12px;cursor:pointer;text-align:center;box-shadow:0 4px 12px rgba(122,82,31,.14);transition:transform .15s,box-shadow .15s;min-height:132px}
+  .card:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(122,82,31,.22)}
+  .card svg{width:58px;height:58px}
+  .card b{display:block;margin-top:6px;font-size:.98rem;color:#5d3f14}
+  .card small{display:block;margin-top:3px;color:#9a7a48;font-weight:600;font-size:.78rem;line-height:1.5}
+  .card.used{opacity:.25;pointer-events:none;transform:scale(.94)}
+  .card.shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .quiz{display:none;text-align:center}
+  .quiz .q{font-size:1.25rem;font-weight:800;margin:14px 0 4px;color:#5d3f14}
+  .quiz .qsvg svg{width:84px;height:84px}
+  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+  .opt{font-family:inherit;background:#fffdf6;border:2px solid #e6cf9e;border-radius:18px;padding:16px 10px;cursor:pointer;font-size:1.02rem;font-weight:800;color:#5d3f14;min-height:118px}
+  .opt svg{width:52px;height:52px;display:block;margin:0 auto 6px}
+  .opt.right{background:#e7f5f0;border-color:#1f7a6d;color:#14665a}
+  .opt.wrong{background:#fdecea;border-color:#c0503c;color:#a03a2a;animation:shake .4s}
+  .finish{display:none;text-align:center;background:#fffdf6;border:3px solid #d9b878;border-radius:24px;padding:28px 18px;margin-top:18px;box-shadow:0 10px 26px rgba(122,82,31,.2)}
+  .finish .big{font-size:3rem}
+  .finish h2{margin:8px 0;color:#14665a}
+  .finish p{line-height:1.9;font-weight:600;color:#7a5c2e}
+  .btn{font-family:inherit;font-size:1.05rem;font-weight:800;padding:14px 30px;border-radius:999px;border:0;background:linear-gradient(145deg,#1f7a6d,#14665a);color:#fff;cursor:pointer;min-height:54px;box-shadow:0 6px 16px rgba(20,102,90,.35)}
+  .dhikr{background:#fdf3da;border:1px solid #e6cf9e;border-radius:14px;padding:10px 14px;margin:14px auto 0;max-width:640px;text-align:center;font-weight:700;line-height:1.9;color:#7a521f;display:none}
+  footer{text-align:center;color:#a07c46;font-weight:600;margin-top:26px;font-size:.9rem;line-height:1.8}
+  @media (prefers-reduced-motion:reduce){.card,.opt{transition:none}.card.shake,.opt.wrong{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="moon" aria-hidden="true">🌙</div>
+    <h1>تعلّم كيفية الصلاة</h1>
+    <p class="sub">رتّب خطوات الصلاة بالترتيب الصحيح، واجمع النجوم يا بطل</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="طريقة اللعب">
+    <button type="button" class="tab active" id="tabOrder">رتّب الخطوات</button>
+    <button type="button" class="tab" id="tabQuiz">اختر الحركة الصحيحة</button>
+  </div>
+
+  <div class="stars" id="stars" aria-label="نجومك"></div>
+  <p class="msg" id="msg">ابدأ من أول خطوة… إيه أول حاجة بنعملها قبل الصلاة؟</p>
+  <div class="dhikr" id="dhikr"></div>
+
+  <section id="orderMode">
+    <div class="seq" id="seq" aria-label="ترتيبك حتى الآن"></div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="quiz" id="quizMode">
+    <div class="qsvg" id="qSvg"></div>
+    <p class="q" id="qText"></p>
+    <div class="opts" id="opts"></div>
+  </section>
+
+  <section class="finish" id="finish">
+    <div class="big" aria-hidden="true">🕌</div>
+    <h2>أحسنت يا بطل الصلاة!</h2>
+    <p id="finishText"></p>
+    <button type="button" class="btn" id="again">العب مرة أخرى</button>
+  </section>
+
+  <footer>الصلاة عماد الدين — خمس صلوات في اليوم: الفجر والظهر والعصر والمغرب والعشاء.<br>تدرّب مع بابا وماما، وصلِّ على سجادة الصلاة خطوة خطوة.</footer>
+</div>
+
+<script>
+"use strict";
+/* رسوم بسيطة محترمة لكل خطوة (SVG مرسوم بالكود) */
+function fig(body){
+  return '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+    '<rect x="6" y="52" width="52" height="7" rx="2" fill="#1f7a6d"/>' +
+    '<rect x="10" y="54" width="44" height="3" rx="1.5" fill="#d9b878"/>' + body + '</svg>';
+}
+var SKIN = "#f2c79b", ROBE = "#fdfdf8", ROBE2 = "#e8e2d2", CAP = "#ffffff";
+function head(cx, cy){ return '<circle cx="' + cx + '" cy="' + cy + '" r="6" fill="' + SKIN + '"/><path d="M' + (cx-6) + ' ' + (cy-1) + ' a6 6 0 0 1 12 0 z" fill="' + CAP + '" stroke="#d9c9a8"/>'; }
+var ICONS = {
+  wudu: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6 C32 6 14 28 14 40 a18 15 0 0 0 36 0 C50 28 32 6 32 6z" fill="#5db8d6"/><path d="M23 42 a9 8 0 0 0 7 9" stroke="#eaf7fc" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="46" cy="16" r="3" fill="#9fd8ec"/><circle cx="18" cy="12" r="2.4" fill="#9fd8ec"/></svg>',
+  qibla: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#fdf3da" stroke="#d9b878" stroke-width="3"/><path d="M32 12 L39 34 L32 29 L25 34 Z" fill="#1f7a6d"/><rect x="26" y="40" width="12" height="10" rx="1" fill="#3a3a3a"/><rect x="26" y="43" width="12" height="2.4" fill="#d9b878"/></svg>',
+  takbir: fig(head(32,14) + '<path d="M26 52 L28 24 h8 L38 52 Z" fill="' + ROBE + '" stroke="#d9c9a8"/><path d="M28 27 L17 14" stroke="' + SKIN + '" stroke-width="4.5" stroke-linecap="round"/><path d="M36 27 L47 14" stroke="' + SKIN + '" stroke-width="4.5" stroke-linecap="round"/>'),
+  fatiha: fig(head(32,14) + '<path d="M26 52 L28 24 h8 L38 52 Z" fill="' + ROBE + '" stroke="#d9c9a8"/><path d="M28 28 L32 36 L36 28" stroke="' + SKIN + '" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M14 44 q9 -5 18 0 q9 -5 18 0 v8 q-9 -5 -18 0 q-9 -5 -18 0 Z" fill="#fdf3da" stroke="#b08a4a" stroke-width="2"/>'),
+  ruku: fig(head(46,26) + '<path d="M24 52 L25 34 L44 30 L46 36 L30 40 L31 52 Z" fill="' + ROBE + '" stroke="#d9c9a8"/><path d="M40 36 L34 46" stroke="' + SKIN + '" stroke-width="4.5" stroke-linecap="round"/>'),
+  rise: fig(head(32,14) + '<path d="M26 52 L28 24 h8 L38 52 Z" fill="' + ROBE + '" stroke="#d9c9a8"/><path d="M28 28 L21 40" stroke="' + SKIN + '" stroke-width="4.5" stroke-linecap="round"/><path d="M36 28 L43 40" stroke="' + SKIN + '" stroke-width="4.5" stroke-linecap="round"/>'),
+  sujud: fig(head(48,44) + '<path d="M14 52 L16 38 Q30 30 44 40 L48 46 L30 48 L24 52 Z" fill="' + ROBE + '" stroke="#d9c9a8"/><path d="M38 44 L48 50" stroke="' + SKIN + '" stroke-width="4.5" stroke-linecap="round"/>'),
+  jalsa: fig(head(30,20) + '<path d="M22 52 L26 30 h9 L40 44 L46 52 Z" fill="' + ROBE + '" stroke="#d9c9a8"/><path d="M28 34 L36 44" stroke="' + SKIN + '" stroke-width="4.5" stroke-linecap="round"/>'),
+  tashahhud: fig(head(30,20) + '<path d="M22 52 L26 30 h9 L40 44 L46 52 Z" fill="' + ROBE + '" stroke="#d9c9a8"/><path d="M34 34 L42 30" stroke="' + SKIN + '" stroke-width="4.5" stroke-linecap="round"/><circle cx="45" cy="28" r="3" fill="' + SKIN + '"/>'),
+  salam: fig(head(32,14) + '<path d="M26 52 L28 24 h8 L38 52 Z" fill="' + ROBE + '" stroke="#d9c9a8"/><path d="M14 18 q-6 6 0 12" stroke="#1f7a6d" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50 18 q6 6 0 12" stroke="#1f7a6d" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M28 30 L32 38 L36 30" stroke="' + SKIN + '" stroke-width="4.5" fill="none" stroke-linecap="round"/>')
+};
+var STEPS = [
+  {id:"wudu", t:"الوضوء", s:"نغسل إيدينا ووشنا ورجلينا", d:"قبل الصلاة نتوضأ: نغسل اليدين والفم والأنف والوجه والذراعين، ونمسح الرأس والأذنين، ونغسل الرجلين."},
+  {id:"qibla", t:"استقبال القبلة", s:"نقف باتجاه الكعبة", d:"نقف على سجادة الصلاة ووجوهنا باتجاه القبلة، وقلوبنا هادية ومستعدة."},
+  {id:"takbir", t:"تكبيرة الإحرام", s:"نرفع إيدينا ونقول: الله أكبر", d:"نرفع اليدين ونقول: «الله أكبر»، وبكده تبدأ الصلاة."},
+  {id:"fatiha", t:"قراءة الفاتحة", s:"نقرأ سورة الفاتحة", d:"نضع اليد اليمنى على اليسرى على الصدر، ونقرأ سورة الفاتحة وما تيسّر من القرآن."},
+  {id:"ruku", t:"الركوع", s:"ننحني ونقول: سبحان ربي العظيم", d:"ننحني وظهرنا مستقيم، وإيدينا على ركبنا، ونقول: «سبحان ربي العظيم» ثلاث مرات."},
+  {id:"rise", t:"الرفع من الركوع", s:"سمع الله لمن حمده", d:"نقف مستقيمين ونقول: «سمع الله لمن حمده، ربنا ولك الحمد»."},
+  {id:"sujud", t:"السجود", s:"نسجد ونقول: سبحان ربي الأعلى", d:"نسجد على الأرض بجبهتنا وأنفنا وكفينا وركبنا وأصابع رجلينا، ونقول: «سبحان ربي الأعلى» ثلاث مرات."},
+  {id:"jalsa", t:"الجلوس بين السجدتين", s:"نجلس ونقول: رب اغفر لي", d:"نجلس بهدوء ونقول: «ربِّ اغفر لي»، ثم نسجد السجدة الثانية."},
+  {id:"tashahhud", t:"التشهد", s:"نجلس ونقرأ التحيات", d:"نجلس ونقرأ: «التحيات لله والصلوات والطيبات، السلام عليك أيها النبي ورحمة الله وبركاته…»"},
+  {id:"salam", t:"التسليم", s:"السلام عليكم ورحمة الله", d:"نلتفت يمينًا ونقول: «السلام عليكم ورحمة الله»، ثم يسارًا ونقول مثلها. وبكده خلصت الصلاة."}
+];
+var arNum = function(n){ return String(n).replace(/\d/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; }); };
+var audioCtx = null;
+function tone(freq, dur, type, vol){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }catch(e){}
+}
+function goodSound(){ tone(660, .18); setTimeout(function(){ tone(880, .25); }, 110); }
+function badSound(){ tone(220, .22, "triangle", .08); }
+function winSound(){ [523, 659, 784, 1047].forEach(function(f, i){ setTimeout(function(){ tone(f, .35); }, i * 150); }); }
+function shuffle(a){
+  a = a.slice();
+  for(var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+var mode = "order", nextIdx = 0, stars = 0, mistakes = 0, quizIdx = 0, quizLock = false;
+var $ = function(id){ return document.getElementById(id); };
+function renderStars(){
+  var s = "";
+  for(var i = 0; i < STEPS.length; i++) s += i < stars ? "⭐" : "☆";
+  $("stars").textContent = s;
+}
+function showDhikr(step){
+  var d = $("dhikr");
+  d.style.display = "block";
+  d.textContent = step.t + ": " + step.d;
+}
+function finishGame(){
+  winSound();
+  $("finish").style.display = "block";
+  $("finishText").textContent = mistakes === 0
+    ? "رتبت خطوات الصلاة كلها صح من أول مرة! جمعت " + arNum(stars) + " نجوم. دلوقتي جرّب تصلي بجد على سجادتك."
+    : "كملت خطوات الصلاة وجمعت " + arNum(stars) + " نجوم. كل مرة هتغلط أقل، لحد ما الترتيب يبقى سهل عليك.";
+  $("finish").scrollIntoView({behavior:"smooth", block:"center"});
+}
+function startOrder(){
+  mode = "order"; nextIdx = 0; stars = 0; mistakes = 0;
+  $("tabOrder").classList.add("active"); $("tabQuiz").classList.remove("active");
+  $("orderMode").style.display = "block"; $("quizMode").style.display = "none";
+  $("finish").style.display = "none"; $("dhikr").style.display = "none";
+  $("msg").textContent = "ابدأ من أول خطوة… إيه أول حاجة بنعملها قبل الصلاة؟";
+  var seq = $("seq"); seq.innerHTML = "";
+  STEPS.forEach(function(st, i){
+    var slot = document.createElement("div");
+    slot.className = "slot"; slot.id = "slot-" + i;
+    slot.innerHTML = '<span class="n">' + arNum(i + 1) + '</span><span class="t">؟</span>';
+    seq.appendChild(slot);
+  });
+  var cards = $("cards"); cards.innerHTML = "";
+  shuffle(STEPS).forEach(function(st){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "card";
+    b.setAttribute("aria-label", st.t);
+    b.innerHTML = ICONS[st.id] + "<b>" + st.t + "</b><small>" + st.s + "</small>";
+    b.addEventListener("click", function(){
+      if(STEPS[nextIdx] && st.id === STEPS[nextIdx].id){
+        goodSound();
+        b.classList.add("used");
+        var slot = $("slot-" + nextIdx);
+        slot.classList.add("done");
+        slot.innerHTML = ICONS[st.id] + '<span class="t">' + st.t + "</span>";
+        showDhikr(st);
+        nextIdx++; stars = nextIdx; renderStars();
+        if(nextIdx >= STEPS.length){
+          $("msg").textContent = "خلصت كل الخطوات بالترتيب الصحيح!";
+          finishGame();
+        } else {
+          $("msg").textContent = "صح! وبعد «" + st.t + "» إيه الخطوة اللي بعدها؟";
+        }
+      } else {
+        badSound(); mistakes++;
+        b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+        $("msg").textContent = "مش دي الخطوة دلوقتي… فكّر: إحنا واقفين عند الخطوة رقم " + arNum(nextIdx + 1) + ".";
+      }
+    });
+    cards.appendChild(b);
+  });
+  renderStars();
+}
+function startQuiz(){
+  mode = "quiz"; quizIdx = 0; stars = 0; mistakes = 0;
+  $("tabQuiz").classList.add("active"); $("tabOrder").classList.remove("active");
+  $("orderMode").style.display = "none"; $("quizMode").style.display = "block";
+  $("finish").style.display = "none"; $("dhikr").style.display = "none";
+  renderStars();
+  nextQuestion();
+}
+function nextQuestion(){
+  quizLock = false;
+  if(quizIdx >= STEPS.length){
+    $("qText").textContent = "";
+    $("qSvg").innerHTML = "";
+    $("opts").innerHTML = "";
+    $("msg").textContent = "خلصت كل الأسئلة!";
+    finishGame();
+    return;
+  }
+  var cur = STEPS[quizIdx];
+  if(quizIdx === 0){
+    $("qSvg").innerHTML = "";
+    $("qText").textContent = "إيه أول خطوة قبل ما نبدأ الصلاة؟";
+  } else {
+    $("qSvg").innerHTML = ICONS[STEPS[quizIdx - 1].id];
+    $("qText").textContent = "بعد «" + STEPS[quizIdx - 1].t + "»… إيه الخطوة الصحيحة اللي بعدها؟";
+  }
+  $("msg").textContent = "السؤال " + arNum(quizIdx + 1) + " من " + arNum(STEPS.length);
+  var wrong = shuffle(STEPS.filter(function(s){ return s.id !== cur.id; })).slice(0, 2);
+  var opts = shuffle(wrong.concat([cur]));
+  var box = $("opts"); box.innerHTML = "";
+  opts.forEach(function(st){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "opt";
+    b.innerHTML = ICONS[st.id] + st.t;
+    b.addEventListener("click", function(){
+      if(quizLock) return;
+      if(st.id === cur.id){
+        quizLock = true;
+        goodSound();
+        b.classList.add("right");
+        showDhikr(cur);
+        stars++; renderStars();
+        quizIdx++;
+        setTimeout(nextQuestion, 1400);
+      } else {
+        badSound(); mistakes++;
+        b.classList.add("wrong");
+        $("msg").textContent = "مش صح… جرّب تاني وفكّر في الترتيب.";
+        setTimeout(function(){ b.classList.remove("wrong"); }, 600);
+      }
+    });
+    box.appendChild(b);
+  });
+}
+$("tabOrder").addEventListener("click", startOrder);
+$("tabQuiz").addEventListener("click", startQuiz);
+$("again").addEventListener("click", function(){ mode === "quiz" ? startQuiz() : startOrder(); });
+startOrder();
+</script>
+</body>
+</html>

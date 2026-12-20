@@ -1,0 +1,474 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>مغامرة الحيوانات</title>
+<meta name="claude:search" content="لعبة أطفال عربية فيها خريطة جزر وثلاث ألعاب: ذاكرة بطاقات الحيوانات، وعدّ المخلوقات البحرية، وإطعام الحيوانات بالسحب والإفلات. كل فوز يضيف حيوانا جديدا إلى حديقة حيوانات يجمعها الطفل ويسمع أسماءها. ألوان نهارية مبهجة وأصوات ومؤثرات.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Lalezar&display=swap">
+<style>
+/* Layout: a sunny map hub (2x2 zigzag of islands + fox guide), then one focused play screen per game, a zoo album, and a full-screen reward reveal. Single daytime look by design. */
+:root{
+  --sky:#6fd0ff; --sky-lo:#c9f1ff; --grass:#5cc46a; --grass-d:#2f9e4f;
+  --sun:#ffd23f; --coral:#ff6b5e; --violet:#7b5cff; --pink:#ff6b9d; --teal:#18b7b0;
+  --ink:#2b2a5c; --ink-soft:#5a5890; --paper:#ffffff; --shadow:rgba(43,42,92,.22);
+  --display:"Lalezar","Cairo",system-ui,sans-serif; --body:"Cairo",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{
+  background:var(--sky);
+  background-image:linear-gradient(180deg,#58c7ff 0%,#a9e9ff 45%,#e2f9d3 100%);
+  background-attachment:fixed;
+  color:var(--ink);font-family:var(--body);font-size:16px;overflow-x:hidden;
+  padding-block:12px 24px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none;padding:0}
+button:focus-visible{outline:4px solid var(--violet);outline-offset:3px;border-radius:20px}
+h1,h2{font-family:var(--display);font-weight:400;margin:0}
+
+/* scenery */
+.scene{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sun{position:absolute;top:34px;left:26px;width:64px;height:64px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 14px rgba(255,210,63,.3),0 0 0 30px rgba(255,210,63,.16)}
+.cloud{position:absolute;left:-180px;width:120px;height:38px;border-radius:40px;background:#fff;opacity:.92;animation:drift 70s linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:54px;height:54px;top:-26px;left:16px}.cloud::after{width:40px;height:40px;top:-16px;left:62px}
+@keyframes drift{to{transform:translateX(calc(100vw + 360px))}}
+.hills{position:absolute;bottom:0;left:0;width:100%;height:130px}
+.app{position:relative;z-index:1;max-width:560px;margin:0 auto;min-height:calc(100dvh - 36px);display:flex;flex-direction:column}
+.screen{flex:1;display:flex;flex-direction:column;gap:12px}
+
+/* shared bits */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.round{width:48px;height:48px;border-radius:50%;background:var(--paper);box-shadow:0 5px 0 var(--shadow);font-size:22px;display:grid;place-items:center;flex:none}
+.round:active{transform:translateY(3px);box-shadow:0 2px 0 var(--shadow)}
+.pill{background:var(--paper);border-radius:999px;padding:5px 16px;font-weight:900;font-size:18px;display:flex;align-items:center;gap:8px;box-shadow:0 5px 0 var(--shadow);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pips{direction:ltr;letter-spacing:1px}
+.btn{background:linear-gradient(180deg,#43d98c,#1fb56e);color:#06391f;font-weight:900;font-size:22px;padding:12px 34px;border-radius:999px;box-shadow:0 6px 0 #0d7a47}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #0d7a47}
+.btn.alt{background:#fff;color:var(--ink);box-shadow:0 6px 0 var(--shadow);font-size:18px;padding:8px 26px}
+@keyframes hop{30%{transform:translateY(-16px) scale(1.06)}60%{transform:translateY(0) scale(.97)}}
+@keyframes shake{25%{transform:translateX(-10px) rotate(-4deg)}75%{transform:translateX(10px) rotate(4deg)}}
+
+/* hub */
+.hubtop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hubtop .grp{display:flex;gap:8px}
+.title{text-align:center;font-size:clamp(44px,13vw,68px);line-height:1.05;color:#fff;-webkit-text-stroke:0;text-shadow:0 4px 0 #ff8a3d,0 8px 0 rgba(43,42,92,.18)}
+.map{position:relative;height:clamp(440px,62dvh,520px)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.isle{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
+.disc{width:clamp(98px,29vw,124px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(46px,14vw,62px);border:5px solid #fff;
+  box-shadow:0 10px 0 var(--shadow),inset 0 -10px 0 rgba(0,0,0,.14),inset 0 9px 0 rgba(255,255,255,.35);animation:floaty 3.6s ease-in-out infinite;transition:transform .15s}
+.isle:hover .disc{transform:scale(1.06)}.isle:active .disc{transform:scale(.96)}
+@keyframes floaty{50%{translate:0 -8px}}
+.isle .lab{font-family:var(--display);font-size:25px;line-height:1.2;background:#fff;border-radius:999px;padding:0 16px;box-shadow:0 4px 0 var(--shadow)}
+.isle .sub{font-size:13px;font-weight:700;background:rgba(255,255,255,.88);border-radius:999px;padding:0 10px;max-width:150px;text-align:center}
+.d-mem{background:radial-gradient(circle at 35% 30%,#8ee37a,#2f9e4f)}
+.d-cnt{background:radial-gradient(circle at 35% 30%,#7fe0ff,#1c7fd6)}
+.d-feed{background:radial-gradient(circle at 35% 30%,#ffd37a,#ff8a3d)}
+.d-zoo{background:radial-gradient(circle at 35% 30%,#d9b8ff,#7b5cff)}
+.guide{display:flex;align-items:flex-end;gap:10px}
+.fox{width:96px;flex:none;filter:drop-shadow(0 6px 0 var(--shadow))}
+.fox:active{transform:scale(.95)}
+.bubble{position:relative;background:#fff;border-radius:22px;padding:12px 16px;font-weight:700;font-size:16px;line-height:1.5;box-shadow:0 5px 0 var(--shadow);margin-bottom:18px}
+.bubble::before{content:"";position:absolute;right:-9px;bottom:16px;border:9px solid transparent;border-left-color:#fff;border-right:0}
+
+/* memory */
+.board{display:grid;gap:10px;grid-template-columns:repeat(var(--cols,4),1fr);width:100%;max-width:520px;margin:6px auto 0}
+.mc{perspective:700px;aspect-ratio:1/1.08}
+.mc .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s}
+.mc.up .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:20px;-webkit-backface-visibility:hidden;backface-visibility:hidden;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 6px 0 var(--shadow)}
+.front{background:linear-gradient(135deg,var(--violet),var(--pink));font-size:34px}
+.back{background:#fff;transform:rotateY(180deg);font-size:clamp(40px,12vw,62px)}
+.mc.ok .back{background:#e7ffe9;box-shadow:0 0 0 5px #43d98c,0 6px 0 var(--shadow)}
+.mc.ok .in{animation:hop .5s}
+.tip{text-align:center;font-weight:700;color:var(--ink-soft)}
+
+/* counting */
+.q{align-self:center;display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:30px;background:#fff;border-radius:26px;padding:4px 22px;box-shadow:0 6px 0 var(--shadow)}
+.q .e{font-size:46px;line-height:1.2}
+.sea{position:relative;height:clamp(250px,40dvh,340px);border-radius:30px;overflow:hidden;border:4px solid #fff;box-shadow:0 7px 0 var(--shadow);background:linear-gradient(180deg,#5ad1ff,#1c7fd6)}
+.sea .bub{position:absolute;bottom:-20px;border-radius:50%;border:2px solid rgba(255,255,255,.6);animation:up 7s linear infinite}
+@keyframes up{to{transform:translateY(-380px);opacity:0}}
+.cr{position:absolute;transform:translate(-50%,-50%);font-size:clamp(34px,10vw,46px);line-height:1}
+.cr span.m{display:block;animation:bobc 2.6s ease-in-out infinite}
+@keyframes bobc{50%{transform:translateY(-8px) rotate(5deg)}}
+.cr .n{position:absolute;top:-10px;right:-10px;min-width:28px;height:28px;border-radius:50%;background:var(--sun);color:#6a2200;font:900 17px var(--body);display:grid;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.cr.pop{animation:hop .5s}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.opt{font-family:var(--display);font-size:54px;line-height:1.3;background:#fff;border-radius:26px;box-shadow:0 7px 0 var(--shadow)}
+.opt:active{transform:translateY(4px);box-shadow:0 3px 0 var(--shadow)}
+.opt.bad{animation:shake .4s;background:#ffe3df}
+.opt.good{background:#d9ffe3;box-shadow:0 0 0 5px #43d98c,0 7px 0 var(--shadow)}
+
+/* feeding */
+.field{position:relative;flex:1;min-height:320px;border-radius:30px;overflow:hidden;border:4px solid #fff;box-shadow:0 7px 0 var(--shadow);
+  background:linear-gradient(180deg,#bfeeff 0%,#e2f9d3 58%,#7fd36b 58%,#4fbf5d 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px}
+.say{background:#fff;border-radius:20px;padding:6px 18px;font-weight:900;font-size:19px;box-shadow:0 4px 0 var(--shadow);text-align:center}
+.ani{font-size:clamp(110px,36vw,168px);line-height:1;transition:transform .15s;filter:drop-shadow(0 10px 0 rgba(0,0,0,.12))}
+.ani.over{transform:scale(1.14)}.ani.happy{animation:hop .6s}.ani.no{animation:shake .4s}
+.foods{display:flex;justify-content:center;gap:14px;margin-top:4px}
+.food{width:88px;height:88px;border-radius:24px;background:#fff;display:grid;place-items:center;font-size:54px;box-shadow:0 6px 0 var(--shadow);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.food.drag{position:fixed;z-index:80;transform:translate(-50%,-50%) scale(1.15);pointer-events:none;box-shadow:0 14px 20px rgba(0,0,0,.25)}
+.heart{position:absolute;font-size:30px;pointer-events:none;animation:heart 1s ease-out forwards}
+@keyframes heart{to{transform:translateY(-90px) scale(1.3);opacity:0}}
+
+/* zoo */
+.detail{display:flex;align-items:center;gap:14px;background:#fff;border-radius:26px;padding:10px 16px;box-shadow:0 6px 0 var(--shadow)}
+.detail .big{font-size:72px;line-height:1;width:88px;text-align:center}
+.detail .nm{font-family:var(--display);font-size:32px;line-height:1.1}
+.detail .ds{font-weight:700;color:var(--ink-soft);font-size:15px}
+.zgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.zt{aspect-ratio:1;border-radius:22px;background:#fff;font-size:clamp(36px,11vw,54px);display:grid;place-items:center;box-shadow:0 5px 0 var(--shadow);border:3px solid #fff}
+.zt.lock{background:rgba(255,255,255,.55)}.zt.lock span{filter:brightness(0) opacity(.2)}
+.zt.hop{animation:hop .5s}
+
+/* reward */
+.reveal{position:fixed;inset:0;z-index:60;background:rgba(43,42,92,.78);display:grid;place-items:center;padding:20px}
+.rcard{position:relative;overflow:hidden;background:#fff;border-radius:34px;max-width:380px;width:100%;padding:26px 20px 22px;text-align:center;box-shadow:0 12px 0 rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;gap:6px}
+.rays{position:absolute;left:50%;top:112px;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;
+  background:repeating-conic-gradient(rgba(255,210,63,.45) 0 10deg,rgba(255,210,63,0) 10deg 20deg);animation:spin 16s linear infinite;
+  -webkit-mask-image:radial-gradient(circle,#000 20%,transparent 66%);mask-image:radial-gradient(circle,#000 20%,transparent 66%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rcard>*{position:relative}
+.rcard h2{font-size:34px;color:var(--coral)}
+.rcard .animal{font-size:116px;line-height:1.1;animation:bounce 1.2s ease-in-out infinite}
+@keyframes bounce{50%{transform:translateY(-14px) scale(1.05)}}
+.rcard .rn{font-family:var(--display);font-size:44px;line-height:1.1}
+.rcard .rs{font-weight:900;color:var(--ink-soft);margin-bottom:8px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:90}
+.conf{position:absolute;width:11px;height:11px;border-radius:3px;animation:conf .9s ease-out forwards}
+@keyframes conf{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.cloud,.disc,.rays,.rcard .animal,.cr span.m,.sea .bub{animation:none}}
+</style>
+
+<div class="scene" aria-hidden="true">
+  <div class="sun"></div>
+  <div class="cloud" style="top:90px;animation-delay:-10s"></div>
+  <div class="cloud" style="top:210px;width:90px;animation-duration:95s;animation-delay:-50s"></div>
+  <div class="cloud" style="top:340px;animation-duration:80s;animation-delay:-30s"></div>
+  <svg class="hills" viewBox="0 0 400 130" preserveAspectRatio="none"><path d="M0 70 Q90 10 190 62 T400 40 V130 H0Z" fill="#8fdc7a"/><path d="M0 100 Q110 52 220 96 T400 84 V130 H0Z" fill="#5cc46a"/></svg>
+</div>
+
+<main class="app" dir="rtl" lang="ar">
+
+  <!-- HUB -->
+  <section class="screen" id="hub">
+    <div class="hubtop">
+      <div class="grp"><div class="pill">⭐ <span id="hs">٠</span></div><div class="pill">🐾 <span id="ha">٠</span></div></div>
+      <button class="round" id="mute" aria-label="الصوت">🔊</button>
+    </div>
+    <h1 class="title">مغامرة الحيوانات</h1>
+    <div class="map">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M27 24 C46 12 58 30 73 33 S40 58 27 66 S58 92 73 82" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <button class="isle" style="left:27%;top:24%" data-go="mem"><span class="disc d-mem">🌳</span><span class="lab">الغابة</span><span class="sub">لعبة الذاكرة</span></button>
+      <button class="isle" style="left:73%;top:33%" data-go="cnt"><span class="disc d-cnt">🌊</span><span class="lab">البحر</span><span class="sub">لعبة العدّ</span></button>
+      <button class="isle" style="left:27%;top:66%" data-go="feed"><span class="disc d-feed">🏡</span><span class="lab">المزرعة</span><span class="sub">أطعم الحيوانات</span></button>
+      <button class="isle" style="left:73%;top:82%" data-go="zoo"><span class="disc d-zoo">🦁</span><span class="lab">حديقتي</span><span class="sub" id="zsub"></span></button>
+    </div>
+    <div class="guide">
+      <button class="fox" id="fox" aria-label="ثعلوب">
+        <svg viewBox="0 0 120 112" role="img" aria-label="ثعلوب الثعلب">
+          <polygon points="18,42 30,6 54,30" fill="#ff8a3d"/><polygon points="102,42 90,6 66,30" fill="#ff8a3d"/>
+          <polygon points="26,36 31,17 43,30" fill="#ffd9b8"/><polygon points="94,36 89,17 77,30" fill="#ffd9b8"/>
+          <ellipse cx="60" cy="68" rx="46" ry="38" fill="#ff8a3d"/>
+          <circle cx="40" cy="82" r="21" fill="#fff"/><circle cx="80" cy="82" r="21" fill="#fff"/><ellipse cx="60" cy="90" rx="22" ry="16" fill="#fff"/>
+          <circle cx="42" cy="62" r="6" fill="#2b2a5c"/><circle cx="78" cy="62" r="6" fill="#2b2a5c"/>
+          <circle cx="44" cy="60" r="2" fill="#fff"/><circle cx="80" cy="60" r="2" fill="#fff"/>
+          <ellipse cx="60" cy="80" rx="7" ry="5" fill="#2b2a5c"/>
+          <path d="M51 90 Q60 98 69 90" stroke="#2b2a5c" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <circle cx="30" cy="76" r="5" fill="#ff9db4" opacity=".8"/><circle cx="90" cy="76" r="5" fill="#ff9db4" opacity=".8"/>
+        </svg>
+      </button>
+      <div class="bubble" id="bub">أهلا! أنا ثعلوب.</div>
+    </div>
+  </section>
+
+  <!-- MEMORY -->
+  <section class="screen" id="mem" hidden>
+    <div class="bar"><button class="round" data-go="hub" aria-label="الخريطة">🏠</button><div class="pill" id="mlv">المستوى ١</div><div class="pill" id="mpr">٠ / ٣</div></div>
+    <div class="board" id="board"></div>
+    <div class="tip">اقلب بطاقتين وابحث عن الحيوانات المتشابهة</div>
+  </section>
+
+  <!-- COUNTING -->
+  <section class="screen" id="cnt" hidden>
+    <div class="bar"><button class="round" data-go="hub" aria-label="الخريطة">🏠</button><div class="pill pips" id="cpips"></div></div>
+    <div class="q" id="cq"></div>
+    <div class="sea" id="sea"></div>
+    <div class="opts" id="opts"></div>
+    <div class="tip">المس كل مخلوق لتعدّه</div>
+  </section>
+
+  <!-- FEEDING -->
+  <section class="screen" id="feed" hidden>
+    <div class="bar"><button class="round" data-go="hub" aria-label="الخريطة">🏠</button><div class="pill pips" id="fpips"></div></div>
+    <div class="field" id="field">
+      <div class="say" id="fsay"></div>
+      <div class="ani" id="ani"></div>
+      <div class="foods" id="foods"></div>
+    </div>
+    <div class="tip">اسحب الأكل إلى الحيوان المناسب</div>
+  </section>
+
+  <!-- ZOO -->
+  <section class="screen" id="zoo" hidden>
+    <div class="bar"><button class="round" data-go="hub" aria-label="الخريطة">🏠</button><div class="pill">🐾 <span id="zcount"></span></div></div>
+    <div class="detail"><div class="big" id="zbig">🦁</div><div><div class="nm" id="zname">حديقتي</div><div class="ds" id="zds">المس حيوانا لتسمع اسمه</div></div></div>
+    <div class="zgrid" id="zgrid"></div>
+  </section>
+</main>
+
+<div class="reveal" id="reveal" hidden>
+  <div class="rcard" role="dialog" aria-live="polite">
+    <div class="rays"></div>
+    <h2 id="rtitle"></h2>
+    <div class="animal" id="ranimal"></div>
+    <div class="rn" id="rname"></div>
+    <div class="rs" id="rstar"></div>
+    <button class="btn" id="rmore">تابع اللعب</button>
+    <button class="btn alt" id="rmap">الخريطة</button>
+  </div>
+</div>
+<div id="fx" aria-hidden="true"></div>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+function ar(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}
+function rnd(n){return Math.floor(Math.random()*n)}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+
+/* ---------- data ---------- */
+var ANIMALS=[['🐰','أرنب'],['🐻','دب'],['🦁','أسد'],['🐘','فيل'],['🦒','زرافة'],['🐵','قرد'],['🐼','باندا'],['🐯','نمر'],['🐸','ضفدع'],['🐧','بطريق'],['🐢','سلحفاة'],['🐬','دلفين'],['🦉','بومة'],['🦋','فراشة'],['🐝','نحلة'],['🐴','حصان'],['🐮','بقرة'],['🐑','خروف'],['🐔','دجاجة'],['🐶','كلب'],['🐱','قطة'],['🐪','جمل'],['🐙','أخطبوط'],['🦓','حمار وحشي']];
+var NAME={};ANIMALS.forEach(function(a){NAME[a[0]]=a[1]});NAME['🐭']='فأر';
+var PAIRS=[['🐰','🥕'],['🐵','🍌'],['🐶','🦴'],['🐱','🐟'],['🐻','🍯'],['🐭','🧀'],['🐼','🎋'],['🐴','🍎'],['🐔','🌽'],['🐮','🌾'],['🐘','🥜'],['🐑','🌿'],['🐧','🦐']];
+var PRAISE=['أحسنت!','رائع!','برافو!','ممتاز!'];
+
+/* ---------- save ---------- */
+var SAVE={stars:0,owned:[],wins:{m:0,c:0,f:0}};
+try{var sv=JSON.parse(localStorage.getItem('az-save'));if(sv&&sv.owned){SAVE.stars=sv.stars||0;SAVE.owned=sv.owned;SAVE.wins=Object.assign({m:0,c:0,f:0},sv.wins||{})}}catch(e){}
+function persist(){try{localStorage.setItem('az-save',JSON.stringify(SAVE))}catch(e){}}
+
+/* ---------- sound ---------- */
+var muted=false,AC=null;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended'){try{AC.resume()}catch(e){}}return AC}
+function tone(f,d,type,v,to){if(muted)return;var a=ac();if(!a)return;var o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d)}
+function seq(a,gap,type){a.forEach(function(f,i){setTimeout(function(){tone(f,.17,type||'triangle',.14)},i*gap)})}
+var sfx={
+  pop:function(){tone(320,.1,'square',.08,1000)},
+  flip:function(){tone(480,.08,'square',.06,720)},
+  match:function(){seq([660,880,1100],80)},
+  wrong:function(){tone(190,.22,'sine',.12,120)},
+  eat:function(){tone(300,.09,'square',.1,150);setTimeout(function(){tone(320,.09,'square',.1,160)},120)},
+  good:function(){seq([523,784],90)},
+  fanfare:function(){seq([523,659,784,1047,784,1047,1319],110)}
+};
+function speak(t){try{if(muted||!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+$('#mute').onclick=function(){muted=!muted;this.textContent=muted?'🔇':'🔊';if(!muted){ac();sfx.pop()}};
+
+/* ---------- helpers ---------- */
+var timers=[];
+function later(fn,ms){var id=setTimeout(fn,ms);timers.push(id);return id}
+function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+var COLS=['#ff4d6d','#ff9f1c','#2ec4b6','#8f5cff','#3a86ff','#38b000','#ffd23f'];
+function confetti(x,y,n){var fx=$('#fx');for(var i=0;i<n;i++){var c=document.createElement('i');c.className='conf';c.style.left=x+'px';c.style.top=y+'px';c.style.background=COLS[i%COLS.length];c.style.setProperty('--x',(Math.random()-.5)*320+'px');c.style.setProperty('--y',(Math.random()-.8)*320+'px');fx.appendChild(c);later(function(){c.remove()},950)}}
+function pips(sel,done,total){var s='';for(var i=0;i<total;i++)s+=i<done?'⭐':'☆';$(sel).textContent=s}
+function center(el){var r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}
+
+/* ---------- navigation ---------- */
+var cur='hub',SCREENS=['hub','mem','cnt','feed','zoo'];
+var START={mem:memStart,cnt:cntStart,feed:feedStart,zoo:zooRender,hub:renderHub};
+function go(n){
+  clearTimers();document.querySelectorAll('.food.drag').forEach(function(e){e.remove()});
+  $('#fx').innerHTML='';$('#reveal').hidden=true;
+  cur=n;SCREENS.forEach(function(s){$('#'+s).hidden=s!==n});
+  START[n]();window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){ac();go(b.getAttribute('data-go'))})});
+
+/* ---------- hub ---------- */
+function renderHub(){
+  var n=SAVE.owned.length;
+  $('#hs').textContent=ar(SAVE.stars);$('#ha').textContent=ar(n);
+  $('#zsub').textContent=ar(n)+' من '+ar(ANIMALS.length)+' حيوان';
+  $('#bub').textContent=n===0?'أهلا! أنا ثعلوب. العب في أي جزيرة وسنملأ حديقة الحيوانات معا!'
+    :n>=ANIMALS.length?'برافو! جمعنا كل الحيوانات في الحديقة!'
+    :'عندنا '+ar(n)+' حيوان في الحديقة. إلى أي جزيرة نذهب الآن؟';
+}
+$('#fox').onclick=function(){ac();sfx.pop();speak($('#bub').textContent)};
+
+/* ---------- reward ---------- */
+function finish(key){
+  SAVE.stars++;SAVE.wins[key]++;
+  var locked=ANIMALS.filter(function(a){return SAVE.owned.indexOf(a[0])<0});
+  var got=locked.length?locked[rnd(locked.length)]:null;
+  if(got)SAVE.owned.push(got[0]);
+  persist();
+  later(function(){
+    sfx.fanfare();
+    $('#rtitle').textContent=got?'حيوان جديد في حديقتك!':'برافو! أنت بطل!';
+    $('#ranimal').textContent=got?got[0]:'🏆';
+    $('#rname').textContent=got?got[1]:'جمعت كل الحيوانات';
+    $('#rstar').textContent='+ ١ ⭐   المجموع '+ar(SAVE.stars);
+    $('#reveal').hidden=false;
+    confetti(window.innerWidth/2,window.innerHeight/3,36);
+    if(got)later(function(){speak(got[1])},500);
+  },700);
+}
+$('#rmore').onclick=function(){ac();$('#reveal').hidden=true;go(cur)};
+$('#rmap').onclick=function(){go('hub')};
+
+/* ================= MEMORY ================= */
+var mem={};
+function memStart(){
+  var lvl=Math.min(SAVE.wins.m,3),pairs=[3,4,6,8][lvl];
+  var pool=shuffle(ANIMALS).slice(0,pairs),deck=shuffle(pool.concat(pool));
+  var board=$('#board');board.innerHTML='';board.style.setProperty('--cols',pairs===3?3:4);
+  mem={open:[],lock:false,found:0,pairs:pairs};
+  deck.forEach(function(a){
+    var b=document.createElement('button');b.className='mc';b.setAttribute('aria-label','بطاقة');b.dataset.e=a[0];
+    b.innerHTML='<div class="in"><div class="face front">🐾</div><div class="face back">'+a[0]+'</div></div>';
+    b.onclick=function(){flip(b)};board.appendChild(b);
+  });
+  $('#mlv').textContent='المستوى '+ar(lvl+1);memHud();
+}
+function memHud(){$('#mpr').textContent=ar(mem.found)+' / '+ar(mem.pairs)}
+function flip(b){
+  if(mem.lock||b.classList.contains('up')||b.classList.contains('ok'))return;
+  ac();sfx.flip();b.classList.add('up');mem.open.push(b);
+  if(mem.open.length<2)return;
+  mem.lock=true;var a=mem.open[0],c=mem.open[1];
+  if(a.dataset.e===c.dataset.e){
+    later(function(){a.classList.add('ok');c.classList.add('ok');sfx.match();speak(NAME[a.dataset.e]);mem.open=[];mem.lock=false;mem.found++;memHud();if(mem.found===mem.pairs)finish('m')},480);
+  }else later(function(){a.classList.remove('up');c.classList.remove('up');mem.open=[];mem.lock=false},950);
+}
+
+/* ================= COUNTING ================= */
+var cnt={};
+function cntStart(){cnt={q:0,ok:0,count:0,counted:0,done:false,T:''};pips('#cpips',0,6);cntNext()}
+function cntNext(){
+  var w=SAVE.wins.c,max=Math.min(10,3+w*2+Math.floor(cnt.q/2));
+  var types=shuffle(['🐟','🐠','🐙','🦀','🐢','🐬','🦑','🐚']);
+  var T=types[0],n=1+rnd(max),list=[],i,k,j;
+  for(i=0;i<n;i++)list.push(T);
+  for(k=1;k<=Math.min(3,w);k++){var m=1+rnd(3);for(j=0;j<m;j++)list.push(types[k])}
+  cnt.T=T;cnt.count=n;cnt.counted=0;cnt.done=false;
+  $('#cq').innerHTML='<span>كم عدد</span><span class="e">'+T+'</span><span>؟</span>';
+  var sea=$('#sea');sea.innerHTML='';
+  for(i=0;i<8;i++){var bb=document.createElement('i');bb.className='bub';var s=6+rnd(14);bb.style.cssText='left:'+rnd(96)+'%;width:'+s+'px;height:'+s+'px;animation-delay:'+(-Math.random()*7)+'s;animation-duration:'+(5+rnd(5))+'s';sea.appendChild(bb)}
+  var cells=shuffle(Array.apply(null,Array(20)).map(function(_,i){return i})).slice(0,list.length);
+  list.forEach(function(e,idx){
+    var c=cells[idx],col=c%5,row=Math.floor(c/5);
+    var d=document.createElement('button');d.className='cr';d.setAttribute('aria-label','مخلوق بحري');
+    d.style.left=Math.max(9,Math.min(91,(col+.5)*20+(Math.random()-.5)*6))+'%';
+    d.style.top=Math.max(12,Math.min(88,(row+.5)*25+(Math.random()-.5)*8))+'%';
+    d.innerHTML='<span class="m" style="animation-delay:'+(-Math.random()*2.6)+'s">'+e+'</span>';
+    d.dataset.t=e;
+    d.onclick=function(){
+      ac();
+      if(e!==cnt.T||d.dataset.c||cnt.done){sfx.flip();return}
+      cnt.counted++;d.dataset.c=1;sfx.good();
+      var b=document.createElement('span');b.className='n';b.textContent=ar(cnt.counted);d.appendChild(b);
+    };
+    sea.appendChild(d);
+  });
+  var opts=[n];
+  while(opts.length<3){var x=Math.max(1,n+rnd(5)-2);if(opts.indexOf(x)<0)opts.push(x)}
+  var box=$('#opts');box.innerHTML='';
+  shuffle(opts).forEach(function(v){
+    var o=document.createElement('button');o.className='opt';o.textContent=ar(v);
+    o.onclick=function(){cntAnswer(o,v)};box.appendChild(o);
+  });
+}
+function cntAnswer(o,v){
+  if(cnt.done)return;ac();
+  if(v===cnt.count){
+    cnt.done=true;o.classList.add('good');sfx.match();
+    var r=o.getBoundingClientRect();confetti(r.left+r.width/2,r.top,18);
+    document.querySelectorAll('#sea .cr').forEach(function(c){if(c.dataset.t===cnt.T){c.classList.add('pop')}});
+    cnt.ok++;cnt.q++;pips('#cpips',cnt.ok,6);
+    if(cnt.ok>=6)finish('c');else later(cntNext,1100);
+  }else{
+    sfx.wrong();o.classList.remove('bad');void o.offsetWidth;o.classList.add('bad');
+  }
+}
+
+/* ================= FEEDING ================= */
+var feed={};
+function feedStart(){feed={ok:0,busy:false,used:[]};pips('#fpips',0,5);feedNext()}
+function feedNext(){
+  var pool=PAIRS.filter(function(p){return feed.used.indexOf(p[0])<0}),p=pool[rnd(pool.length)];
+  feed.used.push(p[0]);feed.animal=p[0];feed.food=p[1];feed.busy=false;
+  $('#ani').textContent=p[0];$('#ani').className='ani';
+  $('#fsay').textContent='أنا '+NAME[p[0]]+' وأنا جائع!';
+  var others=shuffle(PAIRS.filter(function(x){return x[1]!==p[1]})).slice(0,2).map(function(x){return x[1]});
+  var box=$('#foods');box.innerHTML='';
+  shuffle([p[1]].concat(others)).forEach(function(f){
+    var d=document.createElement('div');d.className='food';d.textContent=f;d.setAttribute('role','button');
+    d.addEventListener('pointerdown',function(e){foodDown(e,d,f)});box.appendChild(d);
+  });
+  later(function(){speak('أنا '+NAME[p[0]]+' وأنا جائع')},300);
+}
+function hit(ev){var r=$('#ani').getBoundingClientRect();return ev.clientX>r.left-24&&ev.clientX<r.right+24&&ev.clientY>r.top-24&&ev.clientY<r.bottom+24}
+function foodDown(e,el,food){
+  if(feed.busy)return;ac();e.preventDefault();
+  var sx=e.clientX,sy=e.clientY,moved=false;
+  var cl=document.createElement('div');cl.className='food drag';cl.textContent=food;document.body.appendChild(cl);
+  function place(ev){cl.style.left=ev.clientX+'px';cl.style.top=ev.clientY+'px'}
+  place(e);el.style.opacity=.3;
+  function mv(ev){if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)>8)moved=true;place(ev);$('#ani').classList.toggle('over',hit(ev))}
+  function up(ev){
+    window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);
+    $('#ani').classList.remove('over');
+    if(moved&&!hit(ev)){cl.remove();el.style.opacity=1;return}
+    feedTry(food,el,cl);
+  }
+  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+}
+function feedTry(food,el,cl){
+  var ani=$('#ani'),c=center(ani);
+  cl.style.transition='left .3s,top .3s,transform .3s,opacity .3s';cl.style.left=c[0]+'px';cl.style.top=c[1]+'px';
+  if(food===feed.food){
+    feed.busy=true;cl.style.transform='translate(-50%,-50%) scale(0)';
+    later(function(){cl.remove()},350);
+    sfx.eat();later(function(){sfx.match()},300);
+    ani.classList.remove('happy');void ani.offsetWidth;ani.classList.add('happy');
+    var f=$('#field');
+    for(var i=0;i<5;i++){var h=document.createElement('span');h.className='heart';h.textContent='💖';var fr=f.getBoundingClientRect();h.style.left=(c[0]-fr.left-40+rnd(80))+'px';h.style.top=(c[1]-fr.top-30+rnd(40))+'px';h.style.animationDelay=(i*.08)+'s';f.appendChild(h);later(function(n){n.remove()}.bind(null,h),1200)}
+    $('#fsay').textContent=PRAISE[rnd(PRAISE.length)]+' شكرا لك!';
+    feed.ok++;pips('#fpips',feed.ok,5);
+    if(feed.ok>=5)finish('f');else later(feedNext,1300);
+  }else{
+    sfx.wrong();cl.style.opacity=0;later(function(){cl.remove()},320);el.style.opacity=1;
+    ani.classList.remove('no');void ani.offsetWidth;ani.classList.add('no');
+    $('#fsay').textContent='هممم، هذا ليس طعامي المفضل!';
+  }
+}
+
+/* ================= ZOO ================= */
+function zooRender(){
+  var g=$('#zgrid');g.innerHTML='';
+  ANIMALS.forEach(function(a){
+    var own=SAVE.owned.indexOf(a[0])>=0,t=document.createElement('button');
+    t.className='zt'+(own?'':' lock');t.innerHTML='<span>'+a[0]+'</span>';
+    t.setAttribute('aria-label',own?a[1]:'حيوان لم تجمعه بعد');
+    t.onclick=function(){
+      ac();
+      if(own){sfx.pop();$('#zbig').textContent=a[0];$('#zname').textContent=a[1];$('#zds').textContent='أحد أصدقاء حديقتك';speak(a[1]);t.classList.remove('hop');void t.offsetWidth;t.classList.add('hop')}
+      else{sfx.wrong();$('#zbig').textContent='❓';$('#zname').textContent='حيوان مخفي';$('#zds').textContent='العب في الجزر لتكتشفه';}
+    };
+    g.appendChild(t);
+  });
+  $('#zcount').textContent=ar(SAVE.owned.length)+' / '+ar(ANIMALS.length);
+  $('#zbig').textContent='🦁';$('#zname').textContent='حديقتي';$('#zds').textContent='المس حيوانا لتسمع اسمه';
+}
+
+renderHub();
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>المغامر الصغير</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f2f8;font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;color:#2a2b4a;display:flex;justify-content:center}
+.app{width:100%;max-width:480px;min-height:100vh;background:#fff4dc;padding:22px 16px 40px;background-image:radial-gradient(#ffc872 2.5px,transparent 3px);background-size:34px 34px}
+.card{background:#fff;border-radius:34px;border:3px solid #f3e4c4;box-shadow:0 10px 0 #ecdcbc;padding:24px 20px;margin-bottom:34px;text-align:center}
+.emo{font-size:4.2rem;letter-spacing:6px}
+h1{color:#ff6b6b;font-size:2.4rem;margin:6px 0}
+p{font-size:1.15rem;line-height:1.9;margin:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:14px}
+.chip{border-radius:30px;padding:10px 20px;font-weight:800;font-size:1.1rem}
+.c1{background:#e8f5ff;color:#2a76b8}.c2{background:#efe9ff;color:#6b4fe0}.c3{background:#e5f8ea;color:#1f9a55}
+.score{display:flex;justify-content:space-between;font-weight:800;font-size:1.2rem;color:#6b4fe0}
+.score span:last-child{color:#2a2b4a}
+.bar{height:26px;background:#f1e7d3;border-radius:20px;margin-top:16px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3ddc84,#6b4fe0);border-radius:20px;transition:width .5s}
+h2{font-size:1.8rem;margin:0 6px 18px;display:flex;align-items:center;gap:8px}
+.lv{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid #f3e4c4;box-shadow:0 8px 0 #ecdcbc;border-radius:30px;padding:20px 18px;margin-bottom:30px;cursor:pointer;text-align:right}
+.lv:active{transform:translateY(3px)}
+.tile{flex:none;width:100px;height:100px;border-radius:26px;display:flex;align-items:center;justify-content:center}
+.tile svg{width:52px;height:52px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.lv .t{flex:1}.lv h3{margin:0 0 6px;font-size:1.5rem;line-height:1.5}.lv small{color:#7c7ea6;font-size:1.05rem;font-weight:700}
+.stars{font-size:1.9rem;color:#d6cdb8;margin-top:6px;letter-spacing:4px}.stars b{color:#ffc928}
+.play{flex:none;width:76px;height:76px;border-radius:50%;border:0;font-size:1.6rem}
+.hd{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:14px}
+.back{background:#fff;border:3px solid #f3e4c4;border-radius:16px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer}
+.q .pic{font-size:6rem;line-height:1.2}.q .qt{font-size:1.6rem;font-weight:800;margin:6px 0 14px}
+.opt{display:block;width:100%;background:#fff;border:3px solid #f3e4c4;box-shadow:0 5px 0 #ecdcbc;border-radius:22px;padding:14px;margin-bottom:16px;font:inherit;font-size:1.4rem;font-weight:800;color:#2a2b4a;cursor:pointer}
+.opt.ok{background:#3ddc84;color:#fff;border-color:#25b868;box-shadow:0 5px 0 #25b868}
+.opt.no{background:#ff6b6b;color:#fff;border-color:#d94c4c;box-shadow:0 5px 0 #d94c4c}
+.next{background:#6b4fe0;color:#fff;border:0;border-radius:22px;padding:14px 40px;font:inherit;font-size:1.3rem;font-weight:800;box-shadow:0 5px 0 #4a34b0;cursor:pointer}
+.msg{font-size:1.4rem;font-weight:800;min-height:2.2rem;margin:6px 0 10px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+<div id="home">
+  <div class="card">
+    <div class="emo">📚⭐🚀</div>
+    <h1>أهلاً يا بطل!</h1>
+    <p>اختار المستوى اللي عايز تبدأ بيه، وجاوب على الأسئلة<br>وخد أكتر عدد من النجوم.</p>
+    <div class="chips"><span class="chip c1">3 مستويات 🏁</span><span class="chip c2">15 سؤالاً 📖</span><span class="chip c3">150 نقطة ☆</span></div>
+  </div>
+  <div class="card" style="padding:26px 24px">
+    <div class="score"><span>مجموع نقاطك</span><span id="tot">0 / 150</span></div>
+    <div class="bar"><i id="barfill"></i></div>
+  </div>
+  <h2>✴️ اختار مستواك</h2>
+  <div id="levels"></div>
+</div>
+
+<div id="quiz" class="hide">
+  <div class="hd"><button class="back" id="bk">→ رجوع</button><span id="qn"></span><span id="qs">⭐ 0</span></div>
+  <div class="card q">
+    <div class="pic" id="pic"></div>
+    <div class="qt" id="qt"></div>
+    <div id="opts"></div>
+    <div class="msg" id="msg"></div>
+    <button class="next hide" id="nx">التالي ◀</button>
+  </div>
+</div>
+
+<div id="res" class="hide">
+  <div class="card">
+    <div class="emo" id="rem">🎉</div>
+    <h1 id="rt">أحسنت!</h1>
+    <div class="stars" style="font-size:3rem" id="rst"></div>
+    <p id="rp"></p>
+    <div class="chips"><button class="next" id="again">🔁 العب تاني</button><button class="back" id="home2">المستويات</button></div>
+  </div>
+</div>
+</div>
+<script>
+(function(){
+var LV=[
+{n:"المستوى 1:",t:"المستكشف الصغير",d:"أسئلة سهلة بالصور · 5 أسئلة",c:"#3ddc84",s:"#22a85f",pb:"#e3f8ea",pc:"#1f9a55",
+ ic:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ q:[["🐱","ما هذا الحيوان؟","قطة",["كلب","أسد","حصان"]],["🍎","ما اسم هذه الفاكهة؟","تفاحة",["موزة","برتقالة","عنب"]],["🔴","ما لون هذه الدائرة؟","أحمر",["أزرق","أخضر","أصفر"]],["🚗","ما اسم هذه الوسيلة؟","سيارة",["طائرة","سفينة","دراجة"]],["🐘","ما هذا الحيوان الكبير؟","فيل",["زرافة","قرد","أرنب"]]]},
+{n:"المستوى 2:",t:"العبقري الصغير",d:"أرقام وحروف وكواكب · 5 أسئلة",c:"#20c5b5",s:"#14998b",pb:"#dff8f4",pc:"#14998b",
+ ic:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.9.7 1.5 1.6 1.5 2.6V16h4v-.5c0-1 .6-1.9 1.5-2.6A6 6 0 0 0 12 3z"/>',
+ q:[["➕","كم ناتج 2 + 3 ؟","5",["4","6","7"]],["🦆","بأي حرف تبدأ كلمة بطة؟","ب",["أ","ت","ن"]],["🌍","على أي كوكب نعيش؟","الأرض",["المريخ","زحل","القمر"]],["📅","كم عدد أيام الأسبوع؟","7",["5","6","10"]],["🔴","أي كوكب يُسمى الكوكب الأحمر؟","المريخ",["الزهرة","الأرض","المشتري"]]]},
+{n:"المستوى 3:",t:"بطل المعرفة",d:"البيئة والصحة والطبيعة · 5 أسئلة",c:"#7b5cff",s:"#5238d1",pb:"#eee9ff",pc:"#6b4fe0",
+ ic:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>',
+ q:[["🦷","كيف نحافظ على أسناننا؟","نفرشها كل يوم",["نأكل حلويات كثيرة","لا نفرشها","نتركها"]],["🗑️","أين نضع القمامة؟","في سلة المهملات",["في الشارع","في البحر","في الحديقة"]],["🌱","ماذا تحتاج النباتات لتنمو؟","الماء والشمس",["الحلوى","الظلام فقط","الصابون"]],["🚰","ماذا نشرب لنبقى أصحاء؟","الماء",["المشروبات الغازية","القهوة","العصير فقط"]],["🧼","ماذا نفعل قبل الأكل؟","نغسل أيدينا",["نركض","ننام","نلعب بالتراب"]]]}
+];
+var $=function(i){return document.getElementById(i)};
+var best=[0,0,0];
+try{var sv=JSON.parse(localStorage.getItem('littleAdv'));if(sv&&sv.length===3)best=sv}catch(e){}
+var ac=null;
+function beep(ok){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=ok?700:200;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.3);o.start();o.stop(ac.currentTime+.3)}catch(e){}}
+function stars(sc){return sc>=50?3:sc>=40?2:sc>=30?1:0}
+function starsHtml(k){var h='';for(var i=0;i<3;i++)h+=i<k?'<b>★</b>':'★';return h}
+function show(id){['home','quiz','res'].forEach(function(x){$(x).classList.toggle('hide',x!==id)});window.scrollTo(0,0)}
+function home(){
+  var t=best[0]+best[1]+best[2];
+  $('tot').textContent=t+' / 150';$('barfill').style.width=(t/150*100)+'%';
+  var L=$('levels');L.innerHTML='';
+  LV.forEach(function(l,i){
+    var d=document.createElement('div');d.className='lv';
+    d.innerHTML='<div class="tile" style="background:'+l.c+';box-shadow:0 8px 0 '+l.s+'"><svg viewBox="0 0 24 24">'+l.ic+'</svg></div>'+
+    '<div class="t"><h3>'+l.n+' '+l.t+'</h3><small>'+l.d+'</small><div class="stars">'+starsHtml(stars(best[i]))+'</div></div>'+
+    '<button class="play" style="background:'+l.pb+';color:'+l.pc+'">▶</button>';
+    d.onclick=function(){start(i)};L.appendChild(d);
+  });
+  show('home');
+}
+var li,qi,sc,ans,list;
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function start(i){li=i;qi=0;sc=0;list=LV[i].q;show('quiz');ask()}
+function ask(){
+  var q=list[qi];ans=false;
+  $('qn').textContent=LV[li].t+' · '+(qi+1)+'/5';$('qs').textContent='⭐ '+sc;
+  $('pic').textContent=q[0];$('qt').textContent=q[1];$('msg').textContent='';$('nx').classList.add('hide');
+  var o=$('opts');o.innerHTML='';
+  shuffle([q[2]].concat(q[3])).forEach(function(a){
+    var b=document.createElement('button');b.className='opt';b.textContent=a;
+    b.onclick=function(){
+      if(ans)return;ans=true;
+      if(a===q[2]){b.classList.add('ok');sc+=10;beep(true);$('msg').textContent='أحسنت! +10 نقاط 🎉';}
+      else{b.classList.add('no');beep(false);$('msg').textContent='الإجابة الصحيحة: '+q[2];
+        Array.prototype.forEach.call(o.children,function(c){if(c.textContent===q[2])c.classList.add('ok')})}
+      $('qs').textContent='⭐ '+sc;$('nx').textContent=qi===4?'النتيجة ◀':'التالي ◀';$('nx').classList.remove('hide');
+    };o.appendChild(b);
+  });
+}
+$('nx').onclick=function(){qi++;if(qi<5)ask();else finish()};
+function finish(){
+  if(sc>best[li]){best[li]=sc;try{localStorage.setItem('littleAdv',JSON.stringify(best))}catch(e){}}
+  var k=stars(sc);
+  $('rem').textContent=k>=2?'🏆':k===1?'🎉':'💪';
+  $('rt').textContent=k>=2?'أحسنت يا بطل!':k===1?'شاطر!':'حاول تاني!';
+  $('rst').innerHTML=starsHtml(k);$('rp').textContent='جبت '+sc+' نقطة من 50';
+  show('res');
+}
+$('again').onclick=function(){start(li)};$('home2').onclick=home;$('bk').onclick=home;
+home();
+})();
+</script>
+</body>
+</html>
