@@ -1,0 +1,117 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:01.000
+Welcome.
+
+00:00:01.000 --> 00:00:06.200
+Programming is writing clear instructions for a computer to follow.
+
+00:00:06.200 --> 00:00:10.800
+Before writing code, we can describe a solution in
+everyday steps.
+
+00:00:10.800 --> 00:00:19.500
+For example, to make a cup of tea, we heat the water, put a
+tea bag in the cup, pour in the water, then wait.
+
+00:00:19.500 --> 00:00:27.400
+These ordered steps are called an algorithm, and help us
+spot what might be missing.
+
+00:00:27.400 --> 00:00:32.900
+In Python, we use the print command to display text on
+the screen.
+
+00:00:32.900 --> 00:00:34.800
+Look at this example.
+
+00:00:34.800 --> 00:00:36.600
+print "Hello".
+
+00:00:36.600 --> 00:00:42.300
+The text we want to display goes inside parentheses and
+quotation marks.
+
+00:00:42.300 --> 00:00:45.900
+The word Hello appears as a result.
+
+00:00:45.900 --> 00:00:48.900
+Now, let's define a variable.
+
+00:00:48.900 --> 00:00:51.400
+name equals Sarah.
+
+00:00:51.400 --> 00:00:53.100
+Then we print name.
+
+00:00:53.100 --> 00:00:58.100
+A variable is a name linked to a value we can use later.
+
+00:00:58.100 --> 00:01:02.100
+Start with one step and names that describe the values.
+
+00:01:02.100 --> 00:01:12.200
+Remember: an algorithm is a set of ordered steps, print displays
+text or a value, and a variable stores a value under a name.
+
+00:01:12.200 --> 00:01:20.000
+This is an introduction to programming. Now you can try
+a simple display command.
+
+00:00:00.300 --> 00:00:01.000
+Welcome.
+
+00:00:01.000 --> 00:00:06.200
+Programming is writing clear instructions for a computer to follow.
+
+00:00:06.200 --> 00:00:10.800
+Before writing code, we can describe a solution in
+everyday steps.
+
+00:00:10.800 --> 00:00:19.500
+For example, to make a cup of tea, we heat the water, put a
+tea bag in the cup, pour in the water, then wait.
+
+00:00:19.500 --> 00:00:27.400
+These ordered steps are called an algorithm, and help us
+spot what might be missing.
+
+00:00:27.400 --> 00:00:32.900
+In Python, we use the print command to display text on
+the screen.
+
+00:00:32.900 --> 00:00:34.800
+Look at this example.
+
+00:00:34.800 --> 00:00:36.600
+print "Hello".
+
+00:00:36.600 --> 00:00:42.300
+The text we want to display goes inside parentheses and
+quotation marks.
+
+00:00:42.300 --> 00:00:45.900
+The word Hello appears as a result.
+
+00:00:45.900 --> 00:00:48.900
+Now, let's define a variable.
+
+00:00:48.900 --> 00:00:51.400
+name equals Sarah.
+
+00:00:51.400 --> 00:00:53.100
+Then we print name.
+
+00:00:53.100 --> 00:00:58.100
+A variable is a name linked to a value we can use later.
+
+00:00:58.100 --> 00:01:02.100
+Start with one step and names that describe the values.
+
+00:01:02.100 --> 00:01:12.200
+Remember: an algorithm is a set of ordered steps, print displays
+text or a value, and a variable stores a value under a name.
+
+00:01:12.200 --> 00:01:20.000
+This is an introduction to programming. Now you can try
+a simple display command.
